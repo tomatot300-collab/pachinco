@@ -467,18 +467,15 @@
   function updateStrokeLabel() {
     const v = Number(strokeSlider.value);
     if (v < 32) strokeLabel.textContent = `弱打ち (${v}%)`;
-    else if (v < 58) strokeLabel.textContent = `左打ち・ブッコミ (${v}%)`;
-    else if (v < 78) strokeLabel.textContent = `天釘・中打ち (${v}%)`;
-    else strokeLabel.textContent = `右打ち全開 (${v}%)`;
+    else if (v < 60) strokeLabel.textContent = `左打ち・青ルート (${v}%)`;
+    else if (v < 75) strokeLabel.textContent = `天釘・中打ち (${v}%)`;
+    else strokeLabel.textContent = `右打ち・緑ルート (${v}%)`;
   }
   strokeSlider.addEventListener('input', updateStrokeLabel);
   updateStrokeLabel();
 
   /* =========================================================
-     手書き図解・e北斗の拳10準拠 盤面物理エンジン
-     ・中央「プラ枠（液晶島）」の外周壁を完全物理化（玉の侵入を100%ブロック）
-     ・外周レールとプラ島の間の「ドーナツ釘溝」だけを玉が転がる
-     ・プラ島真下に「ステージ」→その真下に「ヘソ」→右隣に「電チュー」
+     色分け図解（黄色＝プラ枠、紫＝チャッカー、青＝左、緑＝右）完全準拠
   ========================================================= */
   const canvas = $('board-canvas'), ctx = canvas.getContext('2d');
   let W = 0, H = 0, pins = [], plasticWalls = [], outHoles = [], flyBalls = [];
@@ -516,110 +513,103 @@
     plasticWalls = [];
     outHoles = [];
 
-    // type: 'normal' | 'gold' | 'jump' | 'start'
+    const YELLOW_PLASTIC = 'rgba(250, 204, 21, 0.78)'; // 図解の「黄色いプラ枠」
     const addPin = (rx, ry, type = 'normal', spin = false) =>
       pins.push({ x: W * rx, y: H * ry, r: type === 'normal' ? 2.3 : 3.2, type, spin });
-    const addWall = (rx1, ry1, rx2, ry2, color = 'rgba(148, 163, 184, 0.72)', bounce = 0.32) =>
+    const addWall = (rx1, ry1, rx2, ry2, color = YELLOW_PLASTIC, bounce = 0.32) =>
       plasticWalls.push({ x1: W * rx1, y1: H * ry1, x2: W * rx2, y2: H * ry2, color, bounce });
 
-    // 1. 左発射レール（外周左側を上がる2重プラスチック壁）
-    addWall(0.025, 0.96, 0.025, 0.16, 'rgba(251, 191, 36, 0.55)');
-    addWall(0.068, 0.96, 0.068, 0.16, 'rgba(251, 191, 36, 0.55)');
+    // 1. 左発射レール（外周左を上がる2重レール）
+    addWall(0.024, 0.96, 0.024, 0.16);
+    addWall(0.068, 0.96, 0.068, 0.16);
 
-    // 2. 上部プラスチック天井アーチ（盤面の一番外側の天井）
-    const cx = 0.5, cy = 0.16, rx = 0.475, ry = 0.145;
-    for (let i = 0; i < 20; i++) {
-      const a1 = Math.PI + (Math.PI * i) / 20;
-      const a2 = Math.PI + (Math.PI * (i + 1)) / 20;
+    // 2. 【黄色プラ枠・外周天井アーチ】（緑ルートがこの天井に沿って右まで飛ぶ）
+    const cx = 0.5, cy = 0.16, rx = 0.476, ry = 0.155;
+    for (let i = 0; i < 24; i++) {
+      const a1 = Math.PI + (Math.PI * i) / 24;
+      const a2 = Math.PI + (Math.PI * (i + 1)) / 24;
       addWall(
         cx + Math.cos(a1) * rx, cy + Math.sin(a1) * ry,
         cx + Math.cos(a2) * rx, cy + Math.sin(a2) * ry,
-        'rgba(251, 191, 36, 0.55)'
+        YELLOW_PLASTIC, 0.25
       );
     }
 
-    // 3. 左右の外周プラスチック壁（釘エリアの外側を完全ガード）
-    addWall(0.082, 0.16, 0.082, 0.76, 'rgba(56, 189, 248, 0.6)');
-    addWall(0.082, 0.76, 0.25, 0.93, 'rgba(56, 189, 248, 0.6)');
-    addWall(0.955, 0.16, 0.955, 0.78, 'rgba(56, 189, 248, 0.6)');
-    addWall(0.955, 0.78, 0.80, 0.94, 'rgba(56, 189, 248, 0.6)');
+    // 3. 【黄色プラ枠・左外周壁＆左下の斜め受けスロープ】（青ルートの外周ガイド）
+    addWall(0.082, 0.18, 0.082, 0.68);
+    addWall(0.082, 0.68, 0.22, 0.80);
+    addWall(0.22, 0.80, 0.43, 0.855);
 
-    // 4. 【手書き図の「プラ」：中央液晶島のプラスチック外周壁（玉の侵入を完全ブロック）】
-    // 液晶CSS (#lcd: left:24%, right:24%, top:19%, height:47% -> bottom:66%) に合わせた物理壁
-    // 上部の丸いドーム屋根（天釘からこぼれた玉を左右の釘溝へ振り分ける）
-    const icx = 0.5, icy = 0.28, irx = 0.262, iry = 0.095;
-    for (let i = 0; i < 14; i++) {
-      const a1 = Math.PI + (Math.PI * i) / 14;
-      const a2 = Math.PI + (Math.PI * (i + 1)) / 14;
+    // 4. 【黄色プラ枠・右外周壁＆右下の段々プラ受け皿】（緑ルートの外周ガイド）
+    addWall(0.955, 0.16, 0.955, 0.76);
+    addWall(0.955, 0.76, 0.82, 0.80);
+    addWall(0.82, 0.80, 0.82, 0.85);
+    addWall(0.82, 0.85, 0.74, 0.88);
+
+    // 5. 【黄色プラ枠・中央液晶島】（青ルートと緑ルートを分ける真ん中の島）
+    // 上部の山型ドーム（頂点を低く抑え、天井アーチとの間に緑ルートが通る十分な高さを確保）
+    const icx = 0.5, icy = 0.30, irx = 0.26, iry = 0.08;
+    for (let i = 0; i < 16; i++) {
+      const a1 = Math.PI + (Math.PI * i) / 16;
+      const a2 = Math.PI + (Math.PI * (i + 1)) / 16;
       addWall(
         icx + Math.cos(a1) * irx, icy + Math.sin(a1) * iry,
         icx + Math.cos(a2) * irx, icy + Math.sin(a2) * iry,
-        'rgba(248, 250, 252, 0.85)', 0.35
+        YELLOW_PLASTIC, 0.32
       );
     }
-    // プラ島の左壁・右壁（釘溝の内側壁）
-    addWall(0.238, 0.28, 0.238, 0.63, 'rgba(248, 250, 252, 0.85)', 0.35);
-    addWall(0.762, 0.28, 0.762, 0.63, 'rgba(248, 250, 252, 0.85)', 0.35);
+    // 中央プラ島の左縦壁・右縦壁
+    addWall(0.24, 0.30, 0.24, 0.63);
+    addWall(0.76, 0.30, 0.76, 0.63);
 
-    // 5. 【手書き図の「ステージ」：プラ島真下のV字ステージ（y: 0.63 -> 0.71）】
-    // 左右から中央の溝（x=0.455〜0.545）へ向かって傾斜し、中央に玉を落とす
-    addWall(0.238, 0.63, 0.455, 0.705, 'rgba(255, 59, 92, 0.9)', 0.16);
-    addWall(0.762, 0.63, 0.545, 0.705, 'rgba(255, 59, 92, 0.9)', 0.16);
+    // 6. 【中央ステージ（V字ステージ）＋右下の電チュー上段プラ屋根】
+    // 左ステージ床 -> 中央落とし溝(0.455)
+    addWall(0.24, 0.63, 0.455, 0.70, 'rgba(255, 59, 92, 0.9)', 0.15);
+    // 右ステージ床 -> 中央落とし溝(0.545)
+    addWall(0.76, 0.63, 0.545, 0.70, 'rgba(255, 59, 92, 0.9)', 0.15);
+    // 右プラ島下から電チュー上部へ伸びる段々プラ屋根（緑ルートを右側の電チューへ導く壁）
+    addWall(0.76, 0.66, 0.60, 0.79, YELLOW_PLASTIC, 0.25);
+    addWall(0.60, 0.79, 0.60, 0.86, YELLOW_PLASTIC, 0.25);
 
-    // 6. 【左の道釘＋プラスチック屋根（手書き図の左下の斜め道）】
-    addWall(0.11, 0.66, 0.38, 0.785, 'rgba(148, 163, 184, 0.75)', 0.25);
-    const michiPins = [
-      [0.12, 0.71], [0.165, 0.73], [0.21, 0.75],
-      [0.255, 0.77], [0.30, 0.79], [0.345, 0.81]
-    ];
-    michiPins.forEach(p => addPin(p[0], p[1], 'normal'));
-    // ジャンプ釘（ヘソへ跳ね上げる水色釘）
-    addPin(0.395, 0.825, 'jump');
+    // 7. 【青ルート（左打ち）の道釘・ハカマ釘・ジャンプ釘・命釘】
+    // 道釘（斜め下に並ぶ釘）
+    [[0.12, 0.67], [0.165, 0.695], [0.21, 0.72], [0.255, 0.745], [0.30, 0.77], [0.345, 0.795]]
+      .forEach(p => addPin(p[0], p[1], 'normal'));
+    // ジャンプ釘（青ルート終点でヘソへ跳ね上げる釘）
+    addPin(0.395, 0.815, 'jump');
 
-    // 7. 【ハカマ釘（ステージ左右下の逆三角形釘群）】
-    [[0.33, 0.695], [0.37, 0.71], [0.41, 0.725], [0.35, 0.74], [0.39, 0.755]].forEach(p => addPin(p[0], p[1], 'normal'));
-    [[0.67, 0.695], [0.63, 0.71], [0.59, 0.725], [0.65, 0.74], [0.61, 0.755]].forEach(p => addPin(p[0], p[1], 'normal'));
+    // ハカマ釘（ステージ左右下）
+    [[0.33, 0.69], [0.37, 0.705], [0.41, 0.72], [0.35, 0.735], [0.39, 0.75]].forEach(p => addPin(p[0], p[1], 'normal'));
+    [[0.67, 0.69], [0.63, 0.705], [0.59, 0.72], [0.65, 0.735], [0.61, 0.75]].forEach(p => addPin(p[0], p[1], 'normal'));
 
-    // 8. 【スタート釘（命釘）：手書き図の「ヘソ」の真上（x=0.50付近）】
+    // スタート釘（命釘：紫色ヘソの真上）
     addPin(0.458, 0.805, 'start');
     addPin(0.542, 0.805, 'start');
 
-    // 9. 【天釘＆左釘溝（x=0.082〜0.238のドーナツ溝に打たれた釘群）】
-    [0.44, 0.48, 0.52, 0.56].forEach(x => addPin(x, 0.085, 'gold'));
-    const leftGroovePins = [
-      [0.12, 0.23], [0.18, 0.25],
-      [0.11, 0.31], [0.17, 0.33], [0.21, 0.35],
-      [0.12, 0.40], [0.18, 0.42],
-      [0.11, 0.49], [0.17, 0.51], [0.21, 0.53]
-    ];
-    leftGroovePins.forEach(p => addPin(p[0], p[1], 'normal'));
-    addPin(0.13, 0.59, 'gold', true); // 左風車
+    // 8. 天釘＆左釘溝（青ルートの釘エリア）
+    [0.44, 0.48, 0.52, 0.56].forEach(x => addPin(x, 0.125, 'gold'));
+    [[0.12, 0.25], [0.18, 0.27], [0.11, 0.34], [0.17, 0.36], [0.21, 0.38], [0.12, 0.44], [0.18, 0.46], [0.11, 0.53], [0.18, 0.55]]
+      .forEach(p => addPin(p[0], p[1], 'normal'));
+    addPin(0.13, 0.60, 'gold', true); // 左風車
 
-    // 10. 【右釘溝（x=0.762〜0.955のドーナツ溝）＆手書き図の「電チュー」誘導】
-    const rightGroovePins = [
-      [0.82, 0.23], [0.89, 0.25],
-      [0.80, 0.32], [0.86, 0.34], [0.92, 0.36],
-      [0.82, 0.42], [0.89, 0.44],
-      [0.80, 0.51], [0.86, 0.53], [0.92, 0.55]
-    ];
-    rightGroovePins.forEach(p => addPin(p[0], p[1], 'normal'));
-    addPin(0.89, 0.61, 'gold', true); // 右風車
-    // 右釘溝から電チュー（x=0.68, y=0.845）へ綺麗に流し込む誘導スロープ
-    addWall(0.955, 0.68, 0.74, 0.83, 'rgba(56, 189, 248, 0.8)', 0.28);
-    addWall(0.762, 0.63, 0.63, 0.79, 'rgba(56, 189, 248, 0.8)', 0.28);
+    // 9. 【緑ルート（右打ち）の右釘溝】
+    [[0.82, 0.26], [0.89, 0.28], [0.80, 0.35], [0.86, 0.37], [0.92, 0.39], [0.82, 0.45], [0.89, 0.47], [0.81, 0.55], [0.88, 0.57], [0.84, 0.66], [0.90, 0.69]]
+      .forEach(p => addPin(p[0], p[1], 'normal'));
+    addPin(0.90, 0.62, 'gold', true); // 右風車
 
-    // 11. OUT穴（こぼれ玉回収ポケット）
-    outHoles.push({ x: W * 0.24, y: H * 0.89, r: 11 });
+    // 10. OUT穴（こぼれ玉回収ポケット）
+    outHoles.push({ x: W * 0.26, y: H * 0.89, r: 11 });
     outHoles.push({ x: W * 0.50, y: H * 0.95, r: 13 });
-    outHoles.push({ x: W * 0.83, y: H * 0.91, r: 11 });
+    outHoles.push({ x: W * 0.82, y: H * 0.92, r: 11 });
   }
   window.addEventListener('resize', buildBoard);
   setTimeout(buildBoard, 50);
 
   function spawnPhysicalBall() {
     if (!W) buildBoard();
-    const power = Number(strokeSlider.value) / 100;
-    const vy = -H * (0.022 + power * 0.015);
+    const power = Number(strokeSlider.value) / 100; // 0.15 〜 1.00
+    // ストロークの強さに応じた上昇速度（65%以上で確実にプラ島の頂点を越えて右ルートへ飛ぶ）
+    const vy = -H * (0.021 + power * 0.017);
     flyBalls.push({
       x: W * 0.046,
       y: H * 0.92,
