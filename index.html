@@ -122,7 +122,6 @@
   .num-even { color: var(--takina); text-shadow: 0 0 15px rgba(59,130,246,0.7); }
   .num-special { color: var(--gold); text-shadow: 0 0 18px rgba(251,191,36,0.9); }
 
-  /* 図柄下 モードB示唆丸ランプ */
   #modeb-lamp-area {
     display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; z-index: 2;
   }
@@ -146,7 +145,6 @@
     animation: pulse 0.5s infinite alternate;
   }
 
-  /* 保留エリア */
   #heso-area { display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 2; }
   #reserves { display: flex; gap: 10px; height: 28px; align-items: center; }
   .res-dot {
@@ -163,10 +161,9 @@
     border-color: #fff; box-shadow: 0 0 18px #fff; transform: scale(1.26);
   }
 
-  /* PUSHボタンオーバーレイ */
   #push-overlay {
     position: absolute; inset: 0; background: rgba(0,0,0,0.75);
-    display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 10;
+    display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 15;
   }
   #push-btn {
     width: 130px; height: 130px; border-radius: 50%;
@@ -181,7 +178,6 @@
   }
   @keyframes pulse { from { transform: scale(0.95); } to { transform: scale(1.06); } }
 
-  /* ULTIMATE DRIVE 専用オーバーレイ */
   #ud-overlay {
     position: absolute; inset: 0;
     background: radial-gradient(circle at center, rgba(45, 30, 5, 0.96) 0%, rgba(10, 7, 2, 0.98) 100%);
@@ -208,7 +204,6 @@
   }
   #ud-msg { font-size: 15px; font-weight: 900; color: #fef08a; margin-top: 8px; }
 
-  /* UDモード選択パネル */
   #ud-mode-picker {
     display: none; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 8px;
   }
@@ -219,7 +214,6 @@
   .ud-mode-btn span { display: block; font-size: 10px; color: #94a3b8; font-weight: normal; margin-top: 3px; }
   .ud-mode-btn:active { transform: scale(0.96); border-color: var(--gold); }
 
-  /* LT終了リザルトオーバーレイ */
   #result-overlay {
     position: absolute; inset: 0;
     background: radial-gradient(circle at center, rgba(30, 27, 46, 0.96) 0%, rgba(9, 11, 18, 0.98) 100%);
@@ -316,7 +310,6 @@
       </div>
     </div>
 
-    <!-- ULTIMATE DRIVE 専用ステージ -->
     <div id="ud-overlay">
       <div class="ud-header">
         <div class="ud-title">⚡ ULTIMATE DRIVE ⚡</div>
@@ -337,13 +330,11 @@
       <div style="font-size:11px; color:#fbbf24;">3,000個上乗せが50%でループ！！</div>
     </div>
 
-    <!-- PUSHボタンオーバーレイ -->
     <div id="push-overlay">
       <div id="push-hint" style="margin-bottom:14px; font-weight:bold; color:#fbbf24;">好機到来！</div>
       <button id="push-btn">PUSH!</button>
     </div>
 
-    <!-- LT終了時 5秒リザルト画面 -->
     <div id="result-overlay">
       <div class="res-title">SPECIAL LycoReco RUSH 終了</div>
       <div class="res-card">
@@ -358,7 +349,6 @@
     </div>
   </div>
 
-  <!-- 通常時カスタムバー -->
   <div class="custom-bar" id="normal-custom-bar">
     <select id="sakibare-select">
       <option value="off">先バレ:OFF</option>
@@ -373,7 +363,6 @@
     <button class="mini-btn" id="reset-btn">リセット</button>
   </div>
 
-  <!-- 右打ち中（RUSH中）カスタム＆モードバー -->
   <div class="custom-bar" id="rush-custom-bar" style="display:none;">
     <select id="rush-mode-select">
       <option value="battle">演出:バトルモード</option>
@@ -529,7 +518,6 @@
   const secretBtn = document.getElementById('secret-btn');
   const resultOverlay = document.getElementById('result-overlay');
 
-  // UD用DOM
   const udOverlay = document.getElementById('ud-overlay');
   const udTotalDisp = document.getElementById('ud-total-disp');
   const udBigNum = document.getElementById('ud-big-num');
@@ -798,7 +786,6 @@
     if (state.pushResolver) state.pushResolver();
   });
 
-  // UDモード選択待機
   function waitForUdModeSelection() {
     return new Promise(resolve => {
       udBigNum.textContent = 'SELECT';
@@ -820,7 +807,6 @@
     });
   }
 
-  // ULTIMATE DRIVE 演出進行 (6000個 + 3000個×50%ループ)
   async function runUltimateDrive(iwakanText) {
     let totalUdBalls = 6000;
     state.balls += 6000;
@@ -835,7 +821,6 @@
     udOverlay.classList.remove('ud-freeze-dark');
     udOverlay.style.display = 'flex';
 
-    // 4種類のモードから選択
     const udMode = await waitForUdModeSelection();
 
     while (true) {
@@ -843,7 +828,6 @@
       udBigNum.style.fontSize = '74px';
 
       if (udMode === 'count') {
-        // 1. カウントアップ告知 (3 -> 2 -> 1 -> 0)
         const chanceColor = isAdd && Math.random() < 0.65;
         for (let c = 3; c >= 1; c--) {
           udBigNum.textContent = c;
@@ -856,7 +840,6 @@
         await waitForPush('上乗せジャッジ！PUSH！', isAdd && Math.random() < 0.35);
 
       } else if (udMode === 'freeze') {
-        // 2. フリーズ告知（違和感＆時間停止）
         udBigNum.textContent = '・・・';
         udBigNum.style.color = '#94a3b8';
         udMsg.textContent = '画面暗転・フリーズ発生で上乗せ濃厚...';
@@ -876,7 +859,6 @@
         }
 
       } else if (udMode === 'ichigeki') {
-        // 3. 一撃入魂（ボタン一発勝負）
         udBigNum.textContent = '一撃';
         udBigNum.style.fontSize = '56px';
         udBigNum.style.color = '#ff3b5c';
@@ -885,14 +867,12 @@
         await waitForPush('一撃上乗せジャッジ！PUSH！', isAdd && Math.random() < 0.45);
 
       } else {
-        // 4. 究極真島モード（即告知・ぶった斬り）
         udBigNum.textContent = '真島';
         udBigNum.style.fontSize = '56px';
         udBigNum.style.color = '#fbbf24';
         udMsg.textContent = '「まだまだ楽しませろよォ！！」';
         await wait(450);
         if (isAdd && Math.random() < 0.55) {
-          // 即告知パターン
           udBigNum.textContent = '⚡斬⚡';
           udMsg.textContent = '🔥 真島・開幕即告知！！ 🔥';
         } else {
@@ -900,7 +880,6 @@
         }
       }
 
-      // 結果判定
       if (isAdd) {
         seWin();
         triggerVibe([200, 60, 300]);
@@ -1103,59 +1082,61 @@
         } else {
           if (Math.random() < 0.5) {
             state.balls += 3000;
-            state.ltTotalBalls
-+= 3000;
-elTelopMain.textContent = '🔥 3000 BONUS (+3,000個) 🔥';
-elTelopSub.textContent = SPECIAL LycoReco RUSH 継続！${iwakanText};
-state.mode = 'RUSH_A';
-flashMachine('flash-gold', 1200);
-updateUI();
-await offerSecretButton(3000);
-} else {
-// ULTIMATE DRIVE 突入 (演出モード選択＋上乗せジャッジ)
-await runUltimateDrive(iwakanText);
-state.mode = 'RUSH_A';
-updateUI();
-await offerSecretButton(3000);
-}
-}
-state.stRemain = 132;
-state.reserves = [];
-} else {
-setReels(1, 3, 5);
-await wait(170);
-if (state.stRemain <= 0) {
-state.mode = 'NORMAL';
-state.reserves = [];
-updateUI();
-await showLtResultScreen();
-elTelopMain.textContent = 'カフェリコリコ 営業中';
-elTelopSub.textContent = '通常時へ戻りました';
-}
-}
-}
-state.isSpinning = false;
-updateUI();
-if (state.reserves.length > 0) processNextSpin();
-}
-function shootBall() {
-initAudio();
-seShoot();
-if (state.mode === 'NORMAL') {
-state.balls -= 1;
-if (Math.random() < 1 / 12.5) triggerEntry();
-} else {
-if (Math.random() < 0.5) triggerEntry();
-}
-updateUI();
-}
-const autoBtn = document.getElementById('auto-toggle');
-let holdTimer = null;
-shootBtn.addEventListener('pointerdown', () => {
-shootBall();
-holdTimer = setInterval(shootBall, 320);
-});
-window.addEventListener('pointerup', () => clearInterval(holdTimer));
+            state.ltTotalBalls += 3000;
+            elTelopMain.textContent = '🔥 3000 BONUS (+3,000個) 🔥';
+            elTelopSub.textContent = `SPECIAL LycoReco RUSH 継続！${iwakanText}`;
+            state.mode = 'RUSH_A';
+            flashMachine('flash-gold', 1200);
+            updateUI();
+            await offerSecretButton(3000);
+          } else {
+            await runUltimateDrive(iwakanText);
+            state.mode = 'RUSH_A';
+            updateUI();
+            await offerSecretButton(3000);
+          }
+        }
+        state.stRemain = 132;
+        state.reserves = [];
+      } else {
+        setReels(1, 3, 5);
+        await wait(170);
+        if (state.stRemain <= 0) {
+          state.mode = 'NORMAL';
+          state.reserves = [];
+          updateUI();
+          await showLtResultScreen();
+          elTelopMain.textContent = 'カフェリコリコ 営業中';
+          elTelopSub.textContent = '通常時へ戻りました';
+        }
+      }
+    }
+
+    state.isSpinning = false;
+    updateUI();
+    if (state.reserves.length > 0) processNextSpin();
+  }
+
+  function shootBall() {
+    initAudio();
+    seShoot();
+    if (state.mode === 'NORMAL') {
+      state.balls -= 1;
+      if (Math.random() < 1 / 12.5) triggerEntry();
+    } else {
+      if (Math.random() < 0.5) triggerEntry();
+    }
+    updateUI();
+  }
+
+  const autoBtn = document.getElementById('auto-toggle');
+  let holdTimer = null;
+
+  shootBtn.addEventListener('pointerdown', () => {
+    shootBall();
+    holdTimer = setInterval(shootBall, 320);
+  });
+  window.addEventListener('pointerup', () => clearInterval(holdTimer));
 setInterval(() => {
 if (state.autoShoot) shootBall();
 }, 320);
