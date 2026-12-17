@@ -21,7 +21,7 @@
     overflow: hidden;
   }
   #machine {
-    width: 100%; max-width: 430px; height: 100dvh; max-height: 860px;
+    width: 100%; max-width: 430px; height: 100dvh; max-height: 880px;
     background: linear-gradient(180deg, #1e1b2e 0%, #0d0f17 100%);
     border: 3px solid #333; display: flex; flex-direction: column; position: relative;
     transition: border-color 0.1s, box-shadow 0.1s;
@@ -45,47 +45,51 @@
   .flash-rainbow #top-lamp { background: linear-gradient(90deg, #f00, #f90, #ff0, #3c3, #39f, #c3f) !important; }
 
   #top-lamp {
-    height: 28px; background: #111; display: flex; align-items: center; justify-content: space-between;
+    height: 26px; background: #111; display: flex; align-items: center; justify-content: space-between;
     padding: 0 10px; font-size: 11px; border-bottom: 1px solid #333; transition: background 0.1s; z-index: 5;
   }
   #counter {
     display: grid; grid-template-columns: repeat(4, 1fr); background: #08090f;
-    padding: 6px 4px; text-align: center; border-bottom: 1px solid #2a2e42; z-index: 5;
+    padding: 5px 4px; text-align: center; border-bottom: 1px solid #2a2e42; z-index: 5;
   }
   .cnt-box span { display: block; font-size: 10px; color: #8892b0; }
-  .cnt-box strong { font-size: 15px; color: #38bdf8; font-family: monospace; }
+  .cnt-box strong { font-size: 14px; color: #38bdf8; font-family: monospace; }
   #ball-count { color: #fbbf24 !important; }
 
   #board-wrap {
-    flex: 1; position: relative; margin: 6px; border-radius: 14px; overflow: hidden;
+    flex: 1; position: relative; margin: 5px; border-radius: 14px; overflow: hidden;
     border: 3px solid #3f4668; background: radial-gradient(circle at 50% 45%, #281e3b 0%, #0d101b 100%);
   }
   #board-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   #lcd {
     position: relative; width: 100%; height: 100%; z-index: 2;
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: 8px 10px; background: rgba(12, 15, 26, 0.42);
+    padding: 6px 8px; background: rgba(12, 15, 26, 0.35);
   }
-  #lcd.rush-bg { background: rgba(76, 17, 37, 0.45); box-shadow: inset 0 0 25px rgba(255, 59, 92, 0.4); }
-  #lcd.rush-stealth { background: rgba(3, 7, 18, 0.6); }
-  #lcd.ud-bg { background: rgba(92, 67, 8, 0.5); }
+  #lcd.rush-bg { background: rgba(76, 17, 37, 0.42); box-shadow: inset 0 0 25px rgba(255, 59, 92, 0.4); }
+  #lcd.rush-stealth { background: rgba(3, 7, 18, 0.58); }
 
   #state-bar { display: flex; justify-content: space-between; align-items: center; z-index: 3; gap: 4px; }
-  #mode-badge { background: rgba(0,0,0,0.75); padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; border: 1px solid #555; }
+  #mode-badge { background: rgba(0,0,0,0.78); padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; border: 1px solid #555; }
   #combo-badge {
-    display: none; background: linear-gradient(90deg, #b91c1c, #d97706); padding: 2px 8px;
-    border-radius: 4px; font-size: 11px; font-weight: 900; color: #fff;
+    display: none; background: linear-gradient(90deg, #b91c1c, #d97706); padding: 2px 7px;
+    border-radius: 4px; font-size: 10px; font-weight: 900; color: #fff;
     border: 1px solid #fef08a; box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
   }
-  #st-remain { font-size: 13px; font-weight: 700; color: var(--gold); text-shadow: 0 1px 4px #000; }
+  #giji-badge {
+    display: none; background: linear-gradient(135deg, #0284c7, #7c3aed); padding: 2px 8px;
+    border-radius: 12px; font-size: 11px; font-weight: 900; color: #fff;
+    border: 1.5px solid #bae6fd; box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+  }
+  #st-remain { font-size: 12px; font-weight: 700; color: var(--gold); text-shadow: 0 1px 4px #000; }
 
   #telop {
-    text-align: center; min-height: 54px; display: flex; flex-direction: column;
+    text-align: center; min-height: 48px; display: flex; flex-direction: column;
     justify-content: center; align-items: center; z-index: 3;
-    background: rgba(0, 0, 0, 0.58); border-radius: 8px; padding: 5px 6px; border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(0, 0, 0, 0.62); border-radius: 8px; padding: 4px 6px; border: 1px solid rgba(255,255,255,0.14);
   }
-  #telop-main { font-size: 14px; font-weight: 900; text-shadow: 0 2px 6px #000; letter-spacing: 0.4px; }
-  #telop-sub { font-size: 11px; color: #e2e8f0; margin-top: 2px; line-height: 1.25; white-space: pre-line; }
+  #telop-main { font-size: 13px; font-weight: 900; text-shadow: 0 2px 6px #000; letter-spacing: 0.4px; }
+  #telop-sub { font-size: 10px; color: #e2e8f0; margin-top: 2px; line-height: 1.25; white-space: pre-line; }
 
   .cu-white { color: #fff !important; }
   .cu-green { color: #34d399 !important; }
@@ -98,8 +102,8 @@
   }
 
   #cutin-banner {
-    display: none; width: 100%; padding: 5px 8px; border-radius: 6px; text-align: center;
-    font-size: 12px; font-weight: 900; letter-spacing: 0.5px; z-index: 4;
+    display: none; width: 100%; padding: 4px 8px; border-radius: 6px; text-align: center;
+    font-size: 11px; font-weight: 900; letter-spacing: 0.5px; z-index: 4;
     animation: pulse 0.45s infinite alternate;
   }
   .ci-blue { background: linear-gradient(90deg, #1e3a8a, #3b82f6, #1e3a8a); border: 1px solid #93c5fd; color: #fff; }
@@ -108,32 +112,33 @@
   .ci-gold { background: linear-gradient(90deg, #78350f, #fbbf24, #78350f); border: 2px solid #fef08a; color: #000; box-shadow: 0 0 18px rgba(251,191,36,0.9); }
   .ci-lyco { background: linear-gradient(90deg, #ff3b5c, #fbbf24, #3b82f6, #ec4899); border: 2px solid #fff; color: #fff; text-shadow: 0 1px 4px #000; box-shadow: 0 0 22px #fff; }
 
-  #reels { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 2px 0; z-index: 3; }
+  #reels { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 1px 0; z-index: 3; }
   .reel {
-    width: 76px; height: 94px; background: rgba(8, 10, 18, 0.82); border: 2px solid #475569;
+    width: 72px; height: 86px; background: rgba(8, 10, 18, 0.78); border: 2px solid #475569;
     border-radius: 10px; display: flex; justify-content: center; align-items: center;
-    font-size: 48px; font-weight: 900; text-shadow: 0 0 12px rgba(255,255,255,0.4);
+    font-size: 44px; font-weight: 900; text-shadow: 0 0 12px rgba(255,255,255,0.4);
   }
+  .reel.next-symbol { font-size: 22px !important; color: #38bdf8 !important; border-color: #38bdf8 !important; text-shadow: 0 0 12px #38bdf8; }
   .num-odd { color: var(--chisato); text-shadow: 0 0 15px rgba(255,59,92,0.7); }
   .num-even { color: var(--takina); text-shadow: 0 0 15px rgba(59,130,246,0.7); }
   .num-special { color: var(--gold); text-shadow: 0 0 18px rgba(251,191,36,0.9); }
 
-  #modeb-lamp-area { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 40px; z-index: 3; }
-  #modeb-lamp { width: 24px; height: 24px; border-radius: 50%; background: rgba(30,41,59,0.85); border: 2px solid #64748b; transition: all 0.2s; }
+  #modeb-lamp-area { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 36px; z-index: 3; }
+  #modeb-lamp { width: 22px; height: 22px; border-radius: 50%; background: rgba(30,41,59,0.85); border: 2px solid #64748b; transition: all 0.2s; }
   .lamp-blue { background: #3b82f6 !important; border-color: #93c5fd !important; box-shadow: 0 0 16px #3b82f6; }
   .lamp-green { background: #10b981 !important; border-color: #6ee7b7 !important; box-shadow: 0 0 18px #10b981; }
   .lamp-red { background: #ff3b5c !important; border-color: #fda4af !important; box-shadow: 0 0 20px #ff3b5c; }
   .lamp-rainbow { background: linear-gradient(135deg, #f00, #f90, #ff0, #3c3, #39f, #c3f) !important; border-color: #fff !important; box-shadow: 0 0 24px #fff; }
   #secret-btn {
     display: none; background: linear-gradient(135deg, #6366f1, #4338ca); color: #fff;
-    border: 1.5px solid #c7d2fe; border-radius: 20px; padding: 4px 12px; font-size: 11px;
+    border: 1.5px solid #c7d2fe; border-radius: 20px; padding: 3px 12px; font-size: 11px;
     font-weight: 700; box-shadow: 0 0 12px rgba(99, 102, 241, 0.8); cursor: pointer;
     animation: pulse 0.5s infinite alternate;
   }
 
-  #heso-area { display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 3; margin-bottom: 26px; }
-  #reserves { display: flex; gap: 10px; height: 26px; align-items: center; background: rgba(0,0,0,0.5); padding: 2px 10px; border-radius: 14px; }
-  .res-dot { width: 20px; height: 20px; border-radius: 50%; background: #1e293b; border: 2px solid #475569; display: flex; justify-content: center; align-items: center; font-size: 11px; font-weight: 700; transition: all 0.25s; }
+  #heso-area { display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 3; margin-bottom: 34px; }
+  #reserves { display: flex; gap: 10px; height: 24px; align-items: center; background: rgba(0,0,0,0.55); padding: 2px 10px; border-radius: 14px; }
+  .res-dot { width: 18px; height: 18px; border-radius: 50%; background: #1e293b; border: 2px solid #475569; display: flex; justify-content: center; align-items: center; font-size: 10px; font-weight: 700; transition: all 0.25s; }
   .res-normal { background: #e2e8f0; border-color: #fff; box-shadow: 0 0 6px #fff; }
   .res-green { background: #10b981; border-color: #6ee7b7; box-shadow: 0 0 10px #10b981; transform: scale(1.08); }
   .res-red { background: #ff3b5c; border-color: #fda4af; box-shadow: 0 0 14px #ff3b5c; transform: scale(1.16); }
@@ -142,7 +147,7 @@
 
   #push-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.78); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 15; }
   #push-btn {
-    width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b81, #d90429);
+    width: 126px; height: 126px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b81, #d90429);
     border: 4px solid #fff; color: #fff; font-size: 22px; font-weight: 900;
     box-shadow: 0 0 30px rgba(255,59,92,0.9); cursor: pointer; animation: pulse 0.7s infinite alternate;
   }
@@ -178,26 +183,57 @@
   .res-val-main { font-size: 32px; font-weight: 900; color: var(--gold); text-shadow: 0 0 15px rgba(251,191,36,0.5); }
   .res-val-sub { font-size: 20px; font-weight: 900; color: #38bdf8; }
 
-  .custom-bar { background: var(--panel); padding: 6px; display: flex; justify-content: space-between; align-items: center; gap: 4px; border-top: 1px solid #2e344d; z-index: 5; }
-  select, button.mini-btn { background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 6px 4px; font-size: 10px; font-weight: 700; }
+  .custom-bar { background: var(--panel); padding: 5px 6px; display: flex; justify-content: space-between; align-items: center; gap: 4px; border-top: 1px solid #2e344d; z-index: 5; }
+  select, button.mini-btn { background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 5px 4px; font-size: 10px; font-weight: 700; }
   select { flex: 1; min-width: 0; }
   #test-sakibare-btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border: none; white-space: nowrap; }
   #test-ud-btn { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; border: none; white-space: nowrap; }
 
-  #controls { padding: 10px; background: #0b0d14; display: flex; gap: 10px; align-items: center; z-index: 5; }
-  #shoot-btn {
-    flex: 1; height: 56px; border-radius: 12px; border: none;
-    background: linear-gradient(135deg, var(--chisato), #b91c1c);
-    color: #fff; font-size: 16px; font-weight: 900; box-shadow: 0 4px 15px rgba(255,59,92,0.4);
+  #newgin-handle-unit {
+    background: linear-gradient(180deg, #1b1f30 0%, #090b12 100%);
+    border-top: 2px solid #475569; padding: 8px 6px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; z-index: 5;
   }
-  #shoot-btn.rush-shoot { background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 4px 15px rgba(59,130,246,0.4); }
-  #shoot-btn.auto-on { background: linear-gradient(135deg, #10b981, #047857); box-shadow: 0 4px 15px rgba(16,185,129,0.4); }
-  #auto-toggle { width: 90px; height: 56px; border-radius: 12px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 12px; font-weight: 700; }
+  .hand-grip {
+    width: 82px; height: 74px; border-radius: 18px 18px 26px 26px;
+    background: radial-gradient(circle at 50% 30%, #334155, #0f172a);
+    border: 2.5px solid #64748b; color: #f8fafc;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    box-shadow: inset 0 2px 6px rgba(255,255,255,0.18), 0 4px 10px rgba(0,0,0,0.8);
+    cursor: pointer; position: relative; transition: transform 0.08s, border-color 0.1s;
+  }
+  .hand-grip:active, .hand-grip.gripping {
+    transform: scale(0.95); border-color: var(--chisato);
+    box-shadow: 0 0 16px rgba(255, 59, 92, 0.7), inset 0 0 10px rgba(255,59,92,0.4);
+  }
+  .grip-ring {
+    width: 34px; height: 34px; border-radius: 50%; border: 3px solid #94a3b8;
+    display: flex; justify-content: center; align-items: center; font-size: 11px; font-weight: 900;
+    margin-bottom: 3px; background: #020617;
+  }
+  .hand-grip.gripping .grip-ring { border-color: var(--gold); color: var(--gold); }
+  .grip-label { font-size: 9px; font-weight: 800; color: #cbd5e1; letter-spacing: 0.3px; }
+
+  #stroke-center {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    background: rgba(0,0,0,0.45); padding: 6px 8px; border-radius: 12px; border: 1px solid #334155;
+  }
+  #stroke-header { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; }
+  #stroke-val-label { color: var(--gold); }
+  #stroke-slider { width: 100%; accent-color: var(--chisato); height: 6px; cursor: pointer; }
+  #auto-toggle {
+    width: 100%; padding: 5px 0; border-radius: 8px; border: 1px solid #475569;
+    background: #1e293b; color: #fff; font-size: 11px; font-weight: 900; cursor: pointer;
+  }
+  #auto-toggle.auto-on {
+    background: linear-gradient(135deg, #10b981, #047857); border-color: #6ee7b7;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+  }
 </style>
 </head>
 <body>
 <div id="machine">
-  <div id="top-lamp"><span>eLYCORIS SPEC (1/259.7)</span><span id="sound-status">🔇 タップで音ON</span></div>
+  <div id="top-lamp"><span>eLYCORIS SPEC (1/259.7)</span><span id="sound-status">🔇 握って音ON</span></div>
   <div id="counter">
     <div class="cnt-box"><span>総回転</span><strong id="total-spins">0</strong></div>
     <div class="cnt-box"><span>スタート</span><strong id="current-spins">0</strong></div>
@@ -209,12 +245,13 @@
     <div id="lcd">
       <div id="state-bar">
         <div id="mode-badge">通常時 (左打ち)</div>
+        <div id="giji-badge">連続 ×2</div>
         <div id="combo-badge">注目演出 ×2</div>
         <div id="st-remain"></div>
       </div>
       <div id="telop">
         <div id="telop-main">カフェリコリコ 営業中</div>
-        <div id="telop-sub">4大注目演出の複合やチャンスアップに注目！</div>
+        <div id="telop-sub">左右どちらのハンドルでも握って打ち出し可能！</div>
       </div>
       <div id="cutin-banner"></div>
       <div id="reels">
@@ -295,9 +332,23 @@
       <option value="off">RUSH先バレ:OFF</option>
     </select>
   </div>
-  <div id="controls">
-    <button id="shoot-btn">玉を打つ (左打ち)</button>
-    <button id="auto-toggle">オート打出し<br>OFF</button>
+  <div id="newgin-handle-unit">
+    <button class="hand-grip" id="grip-left">
+      <div class="grip-ring">左握</div>
+      <div class="grip-label">LEFT GRIP</div>
+    </button>
+    <div id="stroke-center">
+      <div id="stroke-header">
+        <span>ストローク</span>
+        <span id="stroke-val-label">左打ち・ブッコミ</span>
+      </div>
+      <input type="range" id="stroke-slider" min="15" max="100" value="42">
+      <button id="auto-toggle">オート固定：OFF</button>
+    </div>
+    <button class="hand-grip" id="grip-right">
+      <div class="grip-ring">右握</div>
+      <div class="grip-label">RIGHT GRIP</div>
+    </button>
   </div>
 </div>
 <script>
@@ -338,11 +389,16 @@
   }
 
   const seShoot = () => playTone(520, 'triangle', 0.05, 0.035);
-  const sePin = () => playTone(1850 + Math.random() * 400, 'sine', 0.02, 0.015);
+  const sePin = () => playTone(1850 + Math.random() * 450, 'sine', 0.022, 0.018);
   const seHeso = () => { playTone(880, 'sine', 0.12, 0.09); playTone(1320, 'sine', 0.15, 0.09, 0.06); };
   const seResUp = () => { playTone(740, 'sine', 0.12, 0.15); playTone(1108, 'triangle', 0.25, 0.18, 0.08); };
   const seCountTick = () => playTone(880, 'square', 0.08, 0.18);
   const seCu = () => playTone(980, 'sawtooth', 0.18, 0.18);
+  const seGiji = (lv) => {
+    const base = lv === 3 ? 784 : 659;
+    playTone(base, 'sawtooth', 0.14, 0.22, 0);
+    playTone(base * 1.5, 'square', 0.28, 0.24, 0.11);
+  };
   const seFreezeBoom = () => {
     playTone(110, 'sawtooth', 0.6, 0.4, 0, 30);
     [523, 784, 1046, 1568].forEach((f, i) => playTone(f, 'square', 0.35, 0.25, 0.15 + i * 0.06));
@@ -382,46 +438,85 @@
   const state = {
     totalSpins: 0, currentSpins: 0, hits: 0, balls: 0,
     mode: 'NORMAL', stRemain: 0, reserves: [], isSpinning: false,
-    autoShoot: false, pushResolver: null, ltTotalBalls: 0,
-    ltRenCount: 0, ltMaxUdBalls: 0, secretActive: false, secretUsed: false
+    autoShoot: false, isGripping: false, pushResolver: null,
+    ltTotalBalls: 0, ltRenCount: 0, ltMaxUdBalls: 0,
+    secretActive: false, secretUsed: false
   };
 
   const $ = id => document.getElementById(id);
   const elMachine = $('machine'), elTotal = $('total-spins'), elCurr = $('current-spins'), elHits = $('hit-count'), elBalls = $('ball-count');
-  const elLcd = $('lcd'), elBadge = $('mode-badge'), elCombo = $('combo-badge'), elSt = $('st-remain');
+  const elLcd = $('lcd'), elBadge = $('mode-badge'), elCombo = $('combo-badge'), elGiji = $('giji-badge'), elSt = $('st-remain');
   const elTelopMain = $('telop-main'), elTelopSub = $('telop-sub'), elCutin = $('cutin-banner');
   const reels = [$('r1'), $('r2'), $('r3')], pushOverlay = $('push-overlay'), pushHint = $('push-hint'), pushBtn = $('push-btn');
-  const shootBtn = $('shoot-btn'), normalCustomBar = $('normal-custom-bar'), rushCustomBar = $('rush-custom-bar');
+  const normalCustomBar = $('normal-custom-bar'), rushCustomBar = $('rush-custom-bar');
   const modeBLamp = $('modeb-lamp'), secretBtn = $('secret-btn'), resultOverlay = $('result-overlay');
   const udOverlay = $('ud-overlay'), udTotalDisp = $('ud-total-disp'), udBigNum = $('ud-big-num'), udMsg = $('ud-msg'), udModePicker = $('ud-mode-picker');
+  const strokeSlider = $('stroke-slider'), strokeLabel = $('stroke-val-label');
+  const gripLeft = $('grip-left'), gripRight = $('grip-right'), autoBtn = $('auto-toggle');
 
+  function updateStrokeLabel() {
+    const v = Number(strokeSlider.value);
+    if (v < 32) strokeLabel.textContent = `弱打ち (${v}%)`;
+    else if (v < 58) strokeLabel.textContent = `左打ち・ブッコミ (${v}%)`;
+    else if (v < 78) strokeLabel.textContent = `天釘・中打ち (${v}%)`;
+    else strokeLabel.textContent = `右打ち全開 (${v}%)`;
+  }
+  strokeSlider.addEventListener('input', updateStrokeLabel);
+  updateStrokeLabel();
+
+  /* 完全物理演算 盤面シミュレーション（すり抜け完全防止・サブステップ反発） */
   const canvas = $('board-canvas'), ctx = canvas.getContext('2d');
-  let W = 0, H = 0, pins = [], flyBalls = [], hesoFlash = 0, denchuFlash = 0;
+  let W = 0, H = 0, pins = [], flyBalls = [], hesoFlash = 0, denchuFlash = 0, kazagurumaAngle = 0;
 
   function buildBoard() {
     const r = canvas.parentElement.getBoundingClientRect();
     W = canvas.width = r.width;
     H = canvas.height = r.height;
     pins = [];
-    const add = (rx, ry, g = false) => pins.push({ x: W * rx, y: H * ry, r: g ? 3.8 : 2.8, gold: g });
-    [0.44, 0.48, 0.52, 0.56].forEach(x => add(x, 0.08, true));
-    [[0.16, 0.22], [0.22, 0.26], [0.14, 0.32], [0.20, 0.36], [0.26, 0.40], [0.15, 0.46], [0.22, 0.50], [0.17, 0.56], [0.24, 0.60], [0.30, 0.65], [0.21, 0.69], [0.28, 0.73], [0.35, 0.78], [0.40, 0.82]].forEach(p => add(p[0], p[1]));
-    add(0.19, 0.63, true); add(0.455, 0.865, true); add(0.545, 0.865, true);
-    [[0.82, 0.22], [0.88, 0.27], [0.80, 0.34], [0.87, 0.39], [0.81, 0.47], [0.88, 0.52], [0.82, 0.60], [0.88, 0.66], [0.81, 0.73], [0.76, 0.79], [0.71, 0.84]].forEach(p => add(p[0], p[1]));
-    add(0.84, 0.56, true);
+    const add = (rx, ry, gold = false, spin = false) =>
+      pins.push({ x: W * rx, y: H * ry, r: gold ? 4.2 : 3.1, gold, spin });
+
+    [0.43, 0.475, 0.525, 0.57].forEach(x => add(x, 0.08, true));
+
+    const leftPins = [
+      [0.14, 0.21], [0.21, 0.24], [0.28, 0.27],
+      [0.12, 0.31], [0.19, 0.34], [0.26, 0.37],
+      [0.14, 0.42], [0.22, 0.45], [0.29, 0.48],
+      [0.15, 0.54], [0.23, 0.57],
+      [0.24, 0.67], [0.31, 0.71], [0.38, 0.75], [0.43, 0.79],
+      [0.18, 0.73], [0.26, 0.78], [0.34, 0.82]
+    ];
+    leftPins.forEach(p => add(p[0], p[1]));
+
+    add(0.19, 0.62, true, true);
+    add(0.455, 0.855, true);
+    add(0.545, 0.855, true);
+
+    const rightPins = [
+      [0.78, 0.22], [0.85, 0.25], [0.91, 0.29],
+      [0.76, 0.34], [0.84, 0.37], [0.90, 0.41],
+      [0.78, 0.47], [0.86, 0.50],
+      [0.80, 0.62], [0.87, 0.66], [0.77, 0.73], [0.83, 0.78], [0.70, 0.82]
+    ];
+    rightPins.forEach(p => add(p[0], p[1]));
+    add(0.84, 0.56, true, true);
   }
   window.addEventListener('resize', buildBoard);
   setTimeout(buildBoard, 50);
 
-  function spawnPhysicalBall(isR) {
+  function spawnPhysicalBall() {
     if (!W) buildBoard();
-    const wh = isR ? (Math.random() < 0.5) : (Math.random() < (1 / 12.5));
+    const power = Number(strokeSlider.value) / 100;
+    const speed = H * (0.025 + power * 0.016);
+    const angle = -Math.PI * 0.485;
     flyBalls.push({
-      x: W * 0.06, y: H * 0.88,
-      vx: isR ? W * 0.014 : W * 0.004,
-      vy: isR ? -H * 0.037 : -H * 0.036,
-      phase: 'up', isR, wh,
-      tx: isR ? W * 0.74 : (wh ? W * 0.5 : W * (Math.random() < 0.5 ? 0.33 : 0.67)),
+      x: W * 0.055,
+      y: H * 0.89,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: 5.5,
+      inRail: true,
+      power,
       age: 0
     });
   }
@@ -429,64 +524,140 @@
   function stepBoard() {
     if (W && H) {
       ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(251,191,36,0.28)';
-      ctx.lineWidth = 3;
+      kazagurumaAngle += 0.06;
+
+      const cx = W * 0.5, cy = H * 0.46, railR = Math.min(W, H) * 0.465;
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.arc(W * 0.5, H * 0.46, Math.min(W, H) * 0.46, Math.PI * 0.85, Math.PI * 2.15);
+      ctx.arc(cx, cy, railR, Math.PI * 0.85, Math.PI * 2.15);
       ctx.stroke();
 
-      const hx = W * 0.5, hy = H * 0.905, dx = W * 0.74, dy = H * 0.88;
-      ctx.fillStyle = hesoFlash > 0 ? '#ff3b5c' : '#334155';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.055, H * 0.92);
+      ctx.lineTo(W * 0.055, H * 0.35);
+      ctx.stroke();
+
+      const hx = W * 0.5, hy = H * 0.90;
+      ctx.fillStyle = hesoFlash > 0 ? '#ff3b5c' : '#1e293b';
       ctx.strokeStyle = hesoFlash > 0 ? '#fff' : '#fbbf24';
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(hx - 16, hy - 8, 32, 16, 5); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(hx - 17, hy - 8, 34, 16, 5); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('START', hx, hy + 3);
       if (hesoFlash > 0) hesoFlash--;
 
+      const dx = W * 0.75, dy = H * 0.875;
       ctx.fillStyle = denchuFlash > 0 ? '#3b82f6' : '#1e293b';
       ctx.strokeStyle = denchuFlash > 0 ? '#fff' : '#38bdf8';
-      ctx.beginPath(); ctx.roundRect(dx - 15, dy - 7, 30, 14, 4); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(dx - 16, dy - 7, 32, 14, 4); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 8px sans-serif'; ctx.fillText('RUSH', dx, dy + 3);
       if (denchuFlash > 0) denchuFlash--;
 
       for (const p of pins) {
+        if (p.spin) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(kazagurumaAngle);
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
+          for (let k = 0; k < 4; k++) {
+            ctx.rotate(Math.PI / 2);
+            ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(7, 0); ctx.stroke();
+          }
+          ctx.restore();
+        }
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.gold ? '#fbbf24' : '#cbd5e1'; ctx.fill();
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = p.gold ? '#fbbf24' : '#e2e8f0'; ctx.fill();
+        ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1; ctx.stroke();
       }
+
+      const subSteps = 4;
+      const gravity = (H * 0.00048) / subSteps;
 
       for (let i = flyBalls.length - 1; i >= 0; i--) {
         const b = flyBalls[i];
         b.age++;
-        if (b.phase === 'up') {
-          b.x += b.vx; b.y += b.vy; b.vy += H * 0.0011;
-          if (b.y < H * 0.12) {
-            b.phase = 'fall';
-            b.x = b.isR ? W * (0.76 + Math.random() * 0.12) : W * (0.15 + Math.random() * 0.22);
-            b.vy = H * 0.004;
-            b.vx = (Math.random() - 0.5) * 2.5;
-          }
-        } else {
-          b.vy += H * 0.00055;
-          b.vx = b.vx * 0.92 + (b.tx - b.x) * 0.018;
-          b.x += b.vx; b.y += b.vy;
-          for (const p of pins) {
-            const dxp = b.x - p.x, dyp = b.y - p.y, dist = Math.hypot(dxp, dyp);
-            if (dist < p.r + 5) {
-              const nx = dxp / (dist || 1), ny = dyp / (dist || 1);
-              b.x = p.x + nx * (p.r + 5.5); b.y = p.y + ny * (p.r + 5.5);
-              b.vx = nx * 2.4 + (Math.random() - 0.5) * 1.5;
-              b.vy = Math.max(1.2, ny * 2.0);
-              if (Math.random() < 0.3) sePin();
+        let absorbed = false;
+
+        for (let s = 0; s < subSteps; s++) {
+          if (b.inRail) {
+            if (b.y > cy) {
+              b.x = W * 0.055;
+              b.y += b.vy / subSteps;
+              b.vy += gravity * 0.45;
+              if (b.vy >= 0) b.inRail = false;
+            } else {
+              const ang = Math.atan2(b.y - cy, b.x - cx);
+              const tangSpeed = Math.hypot(b.vx, b.vy);
+              const nextAng = ang + (tangSpeed / railR) / subSteps;
+              b.x = cx + Math.cos(nextAng) * (railR - b.r);
+              b.y = cy + Math.sin(nextAng) * (railR - b.r);
+              b.vx = -Math.sin(nextAng) * tangSpeed;
+              b.vy = Math.cos(nextAng) * tangSpeed + gravity;
+
+              const releaseAng = -Math.PI * (0.82 - b.power * 0.68);
+              if (nextAng >= releaseAng) {
+                b.inRail = false;
+                b.vx *= 0.55;
+                b.vy = Math.max(1.0, b.vy * 0.45);
+              }
+            }
+          } else {
+            b.vy += gravity;
+            b.vx *= 0.996;
+            b.x += b.vx / subSteps;
+            b.y += b.vy / subSteps;
+
+            if (b.x < b.r + 6) { b.x = b.r + 6; b.vx = Math.abs(b.vx) * 0.65; }
+            if (b.x > W - b.r - 6) { b.x = W - b.r - 6; b.vx = -Math.abs(b.vx) * 0.65; }
+
+            for (const p of pins) {
+              const dxp = b.x - p.x;
+              const dyp = b.y - p.y;
+              const minDist = b.r + p.r;
+              const distSq = dxp * dxp + dyp * dyp;
+
+              if (distSq < minDist * minDist) {
+                const dist = Math.sqrt(distSq) || 0.001;
+                const nx = dxp / dist;
+                const ny = dyp / dist;
+
+                b.x = p.x + nx * (minDist + 0.4);
+                b.y = p.y + ny * (minDist + 0.4);
+
+                const dot = b.vx * nx + b.vy * ny;
+                if (dot < 0) {
+                  const bounce = 0.62;
+                  b.vx = (b.vx - (1 + bounce) * dot * nx) + (Math.random() - 0.5) * 0.65 + (p.spin ? 0.55 : 0);
+                  b.vy = (b.vy - (1 + bounce) * dot * ny) * 0.88;
+                  if (s === 0 && Math.random() < 0.45) sePin();
+                }
+              }
+            }
+
+            if (Math.abs(b.x - hx) < 17 && Math.abs(b.y - hy) < 10) {
+              hesoFlash = 14;
+              triggerEntry();
+              absorbed = true;
+              break;
+            }
+            if (Math.abs(b.x - dx) < 18 && Math.abs(b.y - dy) < 10) {
+              denchuFlash = 14;
+              triggerEntry();
+              absorbed = true;
+              break;
             }
           }
-          if (!b.isR && b.wh && Math.abs(b.x - hx) < 18 && b.y >= hy - 8) { hesoFlash = 14; triggerEntry(); flyBalls.splice(i, 1); continue; }
-          if (b.isR && b.wh && Math.abs(b.x - dx) < 18 && b.y >= dy - 8) { denchuFlash = 14; triggerEntry(); flyBalls.splice(i, 1); continue; }
-          if (b.y > H + 10 || b.age > 180) { flyBalls.splice(i, 1); continue; }
         }
-        const g = ctx.createRadialGradient(b.x - 1.5, b.y - 1.5, 1, b.x, b.y, 5.5);
-        g.addColorStop(0, '#fff'); g.addColorStop(0.55, '#cbd5e1'); g.addColorStop(1, '#475569');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, 5.5, 0, Math.PI * 2); ctx.fill();
+
+        if (absorbed || b.y > H + 12 || b.age > 320) {
+          flyBalls.splice(i, 1);
+          continue;
+        }
+
+        const g = ctx.createRadialGradient(b.x - 1.5, b.y - 1.5, 1, b.x, b.y, b.r);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#cbd5e1'); g.addColorStop(1, '#475569');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
       }
     }
     requestAnimationFrame(stepBoard);
@@ -498,6 +669,10 @@
   function updateComboBadge(n) {
     if (n >= 2) { elCombo.style.display = 'inline-block'; elCombo.textContent = `🔥 4大注目演出 ×${n}複合！`; }
     else elCombo.style.display = 'none';
+  }
+  function updateGijiBadge(lv) {
+    if (lv >= 2) { elGiji.style.display = 'inline-block'; elGiji.textContent = `⚡ 連続 ×${lv}`; }
+    else elGiji.style.display = 'none';
   }
 
   function updateUI() {
@@ -515,20 +690,16 @@
         if (r.icon) d.textContent = r.icon;
       }
     }
-    elLcd.classList.remove('rush-bg', 'rush-stealth', 'ud-bg');
+    elLcd.classList.remove('rush-bg', 'rush-stealth');
     if (state.mode === 'NORMAL') {
       elBadge.textContent = '通常時 (左打ち)'; elSt.textContent = '';
       normalCustomBar.style.display = 'flex'; rushCustomBar.style.display = 'none';
-      shootBtn.classList.remove('rush-shoot');
-      if (!state.autoShoot) shootBtn.textContent = '玉を打つ (左打ち)';
     } else {
       const rm = $('rush-mode-select').value;
       elLcd.classList.add(rm === 'stealth' ? 'rush-stealth' : 'rush-bg');
       elBadge.textContent = `LT RUSH [${{ battle: 'バトル', iwakan: '違和感', stealth: 'ひっそり' }[rm]}]`;
       elSt.textContent = `残り ${state.stRemain} 回転`;
       normalCustomBar.style.display = 'none'; rushCustomBar.style.display = 'flex';
-      shootBtn.classList.add('rush-shoot');
-      if (!state.autoShoot) shootBtn.textContent = '玉を打つ (右打ち)';
     }
   }
   $('rush-mode-select').addEventListener('change', updateUI);
@@ -622,6 +793,7 @@
     setReels(7, 7, 7);
     await runUltimateDrive('');
     state.mode = 'RUSH_A'; state.stRemain = 132; state.reserves = [];
+    strokeSlider.value = 90; updateStrokeLabel();
     updateUI();
     await offerSecretButton(3000);
     state.isSpinning = false; updateUI();
@@ -745,7 +917,7 @@
 
   const setReels = (a, b, c) => [a, b, c].forEach((n, i) => {
     const e = reels[i]; e.textContent = n;
-    e.className = 'reel ' + (n === 'S' ? 'num-special' : (n % 2 === 1 ? 'num-odd' : 'num-even'));
+    e.className = 'reel ' + (n === 'NEXT' ? 'next-symbol' : n === 'S' ? 'num-special' : (n % 2 === 1 ? 'num-odd' : 'num-even'));
   });
 
   function checkReserveUpgrade(cu) {
@@ -770,10 +942,12 @@
     resetModeBLamp();
   }
 
-  function planSpScenario(lot, sb, color) {
+  function planSpScenario(lot, sb, color, gijiLv) {
     let kc = 0;
     if (sb) kc++;
     if (color === 'gold' || color === 'special') kc++;
+    if (gijiLv >= 3) kc++;
+
     const im = lot.win ? Math.random() < (kc >= 1 ? 0.55 : 0.45) : sb ? Math.random() < 0.65 : Math.random() < 0.15;
     if (im) kc++;
 
@@ -801,7 +975,7 @@
 
   async function processNextSpin() {
     if (state.isSpinning || state.reserves.length === 0) return;
-    state.isSpinning = true; elCutin.style.display = 'none'; updateComboBadge(0);
+    state.isSpinning = true; elCutin.style.display = 'none'; updateComboBadge(0); updateGijiBadge(0);
     const cu = state.reserves.shift();
     state.totalSpins++; state.currentSpins++;
     if (state.mode !== 'NORMAL') state.stRemain--;
@@ -810,8 +984,17 @@
 
     const { lot, sakibare, color } = cu;
     const hc = ['red', 'gold', 'special'].includes(color);
-    const ir = lot.win || sakibare || hc || Math.random() < 0.08;
-    const st = setInterval(() => { const rd = () => Math.floor(Math.random() * 8) + 1; setReels(rd(), rd(), rd()); }, 80);
+    const ir = lot.win || sakibare || hc || Math.random() < 0.09;
+
+    let gijiTarget = 1;
+    if (ir) {
+      const rg = Math.random();
+      if (lot.win) gijiTarget = rg < 0.62 ? 3 : rg < 0.88 ? 2 : 1;
+      else if (sakibare) gijiTarget = rg < 0.48 ? 3 : rg < 0.85 ? 2 : 1;
+      else gijiTarget = rg < 0.12 ? 3 : rg < 0.42 ? 2 : 1;
+    }
+
+    let st = setInterval(() => { const rd = () => Math.floor(Math.random() * 8) + 1; setReels(rd(), rd(), rd()); }, 80);
 
     if (state.mode === 'NORMAL') {
       setTelop(
@@ -822,7 +1005,27 @@
         '',
         color === 'special' ? 'cu-lyco' : color === 'gold' ? 'cu-gold' : (color === 'red' || sakibare) ? 'cu-red' : 'cu-white'
       );
-      await wait(ir ? 1800 : 1300);
+      await wait(ir ? 1300 : 1200);
+
+      if (gijiTarget >= 2) {
+        for (let lv = 2; lv <= gijiTarget; lv++) {
+          clearInterval(st);
+          const lNum = lv === 2 ? 3 : 7;
+          setReels(lNum, 'NEXT', lNum === 3 ? 4 : 6);
+          seGiji(lv);
+          triggerVibe([90]);
+          flashMachine(lv === 3 ? 'flash-red' : 'flash-blue', 650);
+          updateGijiBadge(lv);
+          setTelop(
+            lv === 3 ? '🔥 連続予告 ×3（擬似3連）！！ 🔥' : '⚡ 連続予告 ×2（NEXT停止）！ ⚡',
+            lv === 3 ? '大チャンス！強SPリーチ発展濃厚！？' : 'さらなる連続に期待！',
+            lv === 3 ? 'cu-gold' : 'cu-red'
+          );
+          await wait(950);
+          st = setInterval(() => { const rd = () => Math.floor(Math.random() * 8) + 1; setReels(rd(), rd(), rd()); }, 75);
+          await wait(650);
+        }
+      }
 
       if (!ir) {
         clearInterval(st);
@@ -833,10 +1036,10 @@
         const rn = lot.win && lot.type === 'PREMIUM' ? 'S' : (lot.rush ? 7 : 4);
         setReels(rn, '?', rn);
         setTelop('リーチ発生！', 'SPリーチ発展に期待！', 'cu-white');
-        playTone(660, 'sine', 0.2, 0.15); await wait(950);
+        playTone(660, 'sine', 0.2, 0.15); await wait(900);
 
-        if (lot.win || sakibare || hc || Math.random() < 0.35) {
-          const sc = planSpScenario(lot, sakibare, color);
+        if (lot.win || sakibare || hc || gijiTarget >= 2 || Math.random() < 0.35) {
+          const sc = planSpScenario(lot, sakibare, color, gijiTarget);
           updateComboBadge(sc.kc);
           if (sc.tt !== 'white') seCu();
           setTelop(
@@ -844,7 +1047,7 @@
             `${{ white: '[白タイトル]', red: '[🔥赤タイトル]', gold: '[👑金タイトル]', lyco: '[🌈リコリコ柄タイトル]' }[sc.tt]} チャンスアップに注目！`,
             `cu-${sc.tt}`
           );
-          await wait(1150);
+          await wait(1100);
 
           const ci = {
             blue: { c: 'ci-blue', t: '【青カットイン】千束「いくよ、たきな！」' },
@@ -855,7 +1058,7 @@
           }[sc.ct];
           elCutin.className = ci.c; elCutin.textContent = ci.t; elCutin.style.display = 'block';
           if (['red', 'gold', 'lyco'].includes(sc.ct)) { seCu(); triggerVibe([90]); }
-          await wait(1050);
+          await wait(1000);
 
           await waitForPush(
             sc.bs === 'rainbow-push' ? '🌈 虹ボタン出現！押し込め！' :
@@ -878,6 +1081,7 @@
             state.ltTotalBalls = lot.balls; state.ltRenCount = 1; state.ltMaxUdBalls = 0;
             state.mode = Math.random() < 0.3 ? 'RUSH_B' : 'RUSH_A';
             state.stRemain = 132; state.reserves = [];
+            strokeSlider.value = 90; updateStrokeLabel();
             elTelopSub.textContent = 'SPECIAL LycoReco RUSH (LT) 突入！！\n裏ボタンでモードB示唆をチェック！';
             updateUI(); await offerSecretButton(3000);
           } else {
@@ -889,7 +1093,7 @@
           setTelop(sakibare ? 'ハズレ...（王道惜敗パターン）' : 'ハズレ...', sakibare ? '赤止まり・通常ボタンではあと一歩及ばず...' : '', 'cu-white');
           await wait(850);
         }
-        updateComboBadge(0);
+        updateComboBadge(0); updateGijiBadge(0);
       }
     } else {
       const rm = $('rush-mode-select').value;
@@ -927,7 +1131,9 @@
       } else {
         setReels(1, 3, 5); await wait(170);
         if (state.stRemain <= 0) {
-          state.mode = 'NORMAL'; state.reserves = []; updateUI();
+          state.mode = 'NORMAL'; state.reserves = [];
+          strokeSlider.value = 42; updateStrokeLabel();
+          updateUI();
           await showLtResultScreen();
           setTelop('カフェリコリコ 営業中', '通常時へ戻りました', 'cu-white');
         }
@@ -939,22 +1145,37 @@
 
   function shootBall() {
     initAudio(); seShoot();
-    if (state.mode === 'NORMAL') { state.balls -= 1; spawnPhysicalBall(false); }
-    else spawnPhysicalBall(true);
+    if (state.mode === 'NORMAL') state.balls -= 1;
+    spawnPhysicalBall();
     updateUI();
   }
 
-  const autoBtn = $('auto-toggle');
-  let holdTimer = null;
-  shootBtn.addEventListener('pointerdown', () => { shootBall(); holdTimer = setInterval(shootBall, 320); });
-  window.addEventListener('pointerup', () => clearInterval(holdTimer));
-  setInterval(() => { if (state.autoShoot) shootBall(); }, 320);
+  function startGrip(el) {
+    initAudio();
+    state.isGripping = true;
+    el.classList.add('gripping');
+    shootBall();
+  }
+  function stopGrip() {
+    state.isGripping = false;
+    gripLeft.classList.remove('gripping');
+    gripRight.classList.remove('gripping');
+  }
+
+  gripLeft.addEventListener('pointerdown', () => startGrip(gripLeft));
+  gripRight.addEventListener('pointerdown', () => startGrip(gripRight));
+  window.addEventListener('pointerup', stopGrip);
+  window.addEventListener('pointercancel', stopGrip);
+
+  setInterval(() => {
+    if (state.autoShoot || state.isGripping) shootBall();
+  }, 320);
 
   autoBtn.addEventListener('click', () => {
-    initAudio(); state.autoShoot = !state.autoShoot;
-    autoBtn.innerHTML = state.autoShoot ? 'オート打出し<br>ON' : 'オート打出し<br>OFF';
-    shootBtn.classList.toggle('auto-on', state.autoShoot);
-    updateUI();
+    initAudio();
+    state.autoShoot = !state.autoShoot;
+    autoBtn.textContent = state.autoShoot ? 'オート固定：ON' : 'オート固定：OFF';
+    autoBtn.classList.toggle('auto-on', state.autoShoot);
   });
 
   $('test-sakibare-btn').addEventListener('click', triggerTestSakibare);
@@ -963,7 +1184,8 @@
     state.totalSpins = 0; state.currentSpins = 0; state.hits = 0; state.balls = 0;
     state.mode = 'NORMAL'; state.stRemain = 0; state.reserves = [];
     state.ltTotalBalls = 0; state.ltRenCount = 0; state.ltMaxUdBalls = 0;
-    flyBalls = []; elCutin.style.display = 'none'; updateComboBadge(0);
+    flyBalls = []; elCutin.style.display = 'none'; updateComboBadge(0); updateGijiBadge(0);
+    strokeSlider.value = 42; updateStrokeLabel();
     resetModeBLamp(); udOverlay.style.display = 'none'; resultOverlay.style.display = 'none';
     setTelop('データをリセットしました', '', 'cu-white');
     updateUI();
