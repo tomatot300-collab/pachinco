@@ -1,123 +1,976 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>eLYCORIS SIMULATOR</title><style>
-:root{--chisato:#ff3b5c;--takina:#3b82f6;--gold:#fbbf24;--green:#10b981;--bg:#0f111a;--panel:#1a1d2d}
-*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:0;background:#000;color:#fff;font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;display:flex;justify-content:center;align-items:center;min-height:100dvh;overflow:hidden}
-#machine{width:100%;max-width:430px;height:100dvh;max-height:860px;background:linear-gradient(180deg,#1e1b2e 0%,#0d0f17 100%);border:3px solid #333;display:flex;flex-direction:column;position:relative;transition:border-color .1s,box-shadow .1s}
-@keyframes shake{0%,100%{transform:translate(0,0)}15%{transform:translate(-6px,4px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,-3px)}60%{transform:translate(5px,3px)}75%{transform:translate(-3px,2px)}}
-.shake-hard{animation:shake .45s ease-in-out}
-.flash-red{border-color:var(--chisato)!important;box-shadow:inset 0 0 40px var(--chisato),0 0 30px var(--chisato)!important}.flash-red #top-lamp{background:var(--chisato)!important}
-.flash-blue{border-color:var(--takina)!important;box-shadow:inset 0 0 40px var(--takina),0 0 30px var(--takina)!important}.flash-blue #top-lamp{background:var(--takina)!important}
-.flash-gold{border-color:var(--gold)!important;box-shadow:inset 0 0 45px var(--gold),0 0 35px var(--gold)!important}.flash-gold #top-lamp{background:var(--gold)!important;color:#000!important}
-.flash-rainbow{border-color:#fff!important;box-shadow:inset 0 0 50px #ff3b5c,0 0 40px #3b82f6!important}.flash-rainbow #top-lamp{background:linear-gradient(90deg,#f00,#f90,#ff0,#3c3,#39f,#c3f)!important}
-#top-lamp{height:28px;background:#111;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11px;border-bottom:1px solid #333;transition:background .1s}
-#counter{display:grid;grid-template-columns:repeat(4,1fr);background:#08090f;padding:6px 4px;text-align:center;border-bottom:1px solid #2a2e42}
-.cnt-box span{display:block;font-size:10px;color:#8892b0}.cnt-box strong{font-size:15px;color:#38bdf8;font-family:monospace}#ball-count{color:#fbbf24!important}
-#lcd{flex:1;position:relative;margin:8px;border-radius:12px;background:radial-gradient(circle at center,#252942 0%,#10121c 100%);border:3px solid #3f4668;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:10px}
-#lcd.rush-bg{background:radial-gradient(circle at center,#4c1125 0%,#160812 100%);border-color:var(--chisato)}
-#lcd.rush-stealth{background:radial-gradient(circle at center,#111827 0%,#030712 100%);border-color:#475569}
-#lcd.ud-bg{background:radial-gradient(circle at center,#5c4308 0%,#1a1203 100%);border-color:var(--gold)}
-#state-bar{display:flex;justify-content:space-between;align-items:center;z-index:2}
-#mode-badge{background:rgba(0,0,0,.65);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;border:1px solid #555}
-#st-remain{font-size:13px;font-weight:700;color:var(--gold)}
-#telop{text-align:center;min-height:52px;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:2}
-#telop-main{font-size:15px;font-weight:900;text-shadow:0 2px 6px #000;letter-spacing:.5px}
-#telop-sub{font-size:11px;color:#cbd5e1;margin-top:3px;line-height:1.3;white-space:pre-line}
-#reels{display:flex;justify-content:center;align-items:center;gap:10px;margin:4px 0;z-index:2}
-.reel{width:82px;height:102px;background:rgba(10,12,20,.85);border:2px solid #475569;border-radius:10px;display:flex;justify-content:center;align-items:center;font-size:52px;font-weight:900;text-shadow:0 0 12px rgba(255,255,255,.4)}
-.num-odd{color:var(--chisato);text-shadow:0 0 15px rgba(255,59,92,.7)}.num-even{color:var(--takina);text-shadow:0 0 15px rgba(59,130,246,.7)}.num-special{color:var(--gold);text-shadow:0 0 18px rgba(251,191,36,.9)}
-#modeb-lamp-area{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;z-index:2}
-#modeb-lamp{width:26px;height:26px;border-radius:50%;background:#1e293b;border:2px solid #475569;transition:all .2s}
-.lamp-blue{background:#3b82f6!important;border-color:#93c5fd!important;box-shadow:0 0 16px #3b82f6}
-.lamp-green{background:#10b981!important;border-color:#6ee7b7!important;box-shadow:0 0 18px #10b981}
-.lamp-red{background:#ff3b5c!important;border-color:#fda4af!important;box-shadow:0 0 20px #ff3b5c}
-.lamp-rainbow{background:linear-gradient(135deg,#f00,#f90,#ff0,#3c3,#39f,#c3f)!important;border-color:#fff!important;box-shadow:0 0 24px #fff}
-#secret-btn{display:none;background:linear-gradient(135deg,#6366f1,#4338ca);color:#fff;border:1.5px solid #c7d2fe;border-radius:20px;padding:4px 14px;font-size:11px;font-weight:700;box-shadow:0 0 12px rgba(99,102,241,.8);cursor:pointer;animation:pulse .5s infinite alternate}
-#heso-area{display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}
-#reserves{display:flex;gap:10px;height:28px;align-items:center}
-.res-dot{width:24px;height:24px;border-radius:50%;background:#1e293b;border:2px solid #475569;display:flex;justify-content:center;align-items:center;font-size:12px;font-weight:700;transition:all .25s}
-.res-normal{background:#e2e8f0;border-color:#fff;box-shadow:0 0 6px #fff}.res-green{background:#10b981;border-color:#6ee7b7;box-shadow:0 0 10px #10b981;transform:scale(1.08)}.res-red{background:#ff3b5c;border-color:#fda4af;box-shadow:0 0 14px #ff3b5c;transform:scale(1.16)}.res-gold{background:#fbbf24;border-color:#fef08a;box-shadow:0 0 16px #fbbf24;transform:scale(1.22)}.res-special{background:linear-gradient(135deg,#ff3b5c,#fbbf24,#3b82f6);border-color:#fff;box-shadow:0 0 18px #fff;transform:scale(1.26)}
-#push-overlay{position:absolute;inset:0;background:rgba(0,0,0,.75);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:15}
-#push-btn{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6b81,#d90429);border:4px solid #fff;color:#fff;font-size:22px;font-weight:900;box-shadow:0 0 30px rgba(255,59,92,.9);cursor:pointer;animation:pulse .7s infinite alternate}
-#push-btn.rainbow-push{background:linear-gradient(135deg,#f00,#f90,#3c3,#39f,#c3f);box-shadow:0 0 35px #fff}
-@keyframes pulse{from{transform:scale(.95)}to{transform:scale(1.06)}}
-#ud-overlay{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(45,30,5,.96) 0%,rgba(10,7,2,.98) 100%);display:none;flex-direction:column;justify-content:space-between;align-items:center;padding:14px;text-align:center;z-index:11;border-radius:9px}
-#ud-overlay.ud-freeze-dark{background:#000!important}
-.ud-header{width:100%;background:linear-gradient(90deg,transparent,rgba(251,191,36,.25),transparent);padding:6px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
-.ud-title{font-size:16px;font-weight:900;color:var(--gold);letter-spacing:1px}.ud-total-box{font-size:26px;font-weight:900;color:#fff;text-shadow:0 0 12px var(--gold);margin-top:2px}
-#ud-stage{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%}
-#ud-big-num{font-size:74px;font-weight:900;color:#fff;text-shadow:0 0 25px rgba(251,191,36,.8);line-height:1.1}
-#ud-msg{font-size:15px;font-weight:900;color:#fef08a;margin-top:8px}
-#ud-mode-picker{display:none;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:8px}
-.ud-mode-btn{background:#1e293b;border:2px solid #64748b;border-radius:10px;padding:10px 6px;color:#fff;font-weight:700;font-size:12px;cursor:pointer}.ud-mode-btn span{display:block;font-size:10px;color:#94a3b8;font-weight:400;margin-top:3px}.ud-mode-btn:active{transform:scale(.96);border-color:var(--gold)}
-#result-overlay{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(30,27,46,.96) 0%,rgba(9,11,18,.98) 100%);display:none;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center;z-index:12;border-radius:9px}
-.res-title{font-size:16px;font-weight:900;color:#f87171;letter-spacing:1px;margin-bottom:10px}.res-card{width:100%;background:rgba(255,255,255,.06);border:1px solid #475569;border-radius:10px;padding:12px;margin-bottom:10px}.res-label{font-size:11px;color:#94a3b8;margin-bottom:4px}.res-val-main{font-size:32px;font-weight:900;color:var(--gold);text-shadow:0 0 15px rgba(251,191,36,.5)}.res-val-sub{font-size:20px;font-weight:900;color:#38bdf8}
-.custom-bar{background:var(--panel);padding:6px;display:flex;justify-content:space-between;align-items:center;gap:4px;border-top:1px solid #2e344d}
-select,button.mini-btn{background:#0f172a;color:#fff;border:1px solid #475569;border-radius:6px;padding:6px 4px;font-size:10px;font-weight:700}
-select{flex:1;min-width:0}
-#test-sakibare-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;white-space:nowrap}
-#test-ud-btn{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border:none;white-space:nowrap}
-#controls{padding:10px;background:#0b0d14;display:flex;gap:10px;align-items:center}
-#shoot-btn{flex:1;height:56px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--chisato),#b91c1c);color:#fff;font-size:16px;font-weight:900;box-shadow:0 4px 15px rgba(255,59,92,.4)}
-#shoot-btn.rush-shoot{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 4px 15px rgba(59,130,246,.4)}
-#shoot-btn.auto-on{background:linear-gradient(135deg,#10b981,#047857);box-shadow:0 4px 15px rgba(16,185,129,.4)}
-#auto-toggle{width:90px;height:56px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:12px;font-weight:700}
-</style></head><body><div id="machine">
-<div id="top-lamp"><span>eLYCORIS SPEC (1/259.7)</span><span id="sound-status">🔇 タップで音ON</span></div>
-<div id="counter"><div class="cnt-box"><span>総回転</span><strong id="total-spins">0</strong></div><div class="cnt-box"><span>スタート</span><strong id="current-spins">0</strong></div><div class="cnt-box"><span>大当り</span><strong id="hit-count">0</strong></div><div class="cnt-box"><span>差玉</span><strong id="ball-count">0</strong></div></div>
-<div id="lcd">
-<div id="state-bar"><div id="mode-badge">通常時 (左打ち)</div><div id="st-remain"></div></div>
-<div id="telop"><div id="telop-main">カフェリコリコ 営業中</div><div id="telop-sub">「⚡試打」「⚡UD」ですぐ演出を確認できます</div></div>
-<div id="reels"><div class="reel num-odd" id="r1">7</div><div class="reel num-even" id="r2">2</div><div class="reel num-odd" id="r3">7</div></div>
-<div id="modeb-lamp-area"><div id="modeb-lamp"></div><button id="secret-btn">🔮 裏ボタン (モードB示唆)</button></div>
-<div id="heso-area"><div id="reserves"><div class="res-dot" id="res-0"></div><div class="res-dot" id="res-1"></div><div class="res-dot" id="res-2"></div><div class="res-dot" id="res-3"></div></div></div>
-<div id="ud-overlay"><div class="ud-header"><div class="ud-title">⚡ ULTIMATE DRIVE ⚡</div><div class="ud-total-box" id="ud-total-disp">+6,000個</div></div><div id="ud-stage"><div id="ud-big-num">MODE</div><div id="ud-msg">上乗せ演出モードを選択せよ！</div><div id="ud-mode-picker"><button class="ud-mode-btn" data-ud="count">⏱️ カウントアップ<span>3→2→1の王道告知</span></button><button class="ud-mode-btn" data-ud="freeze">⏸️ フリーズ告知<span>突然の時間停止で上乗せ</span></button><button class="ud-mode-btn" data-ud="ichigeki">💥 一撃入魂<span>ボタン一発で決着！</span></button><button class="ud-mode-btn" data-ud="majima">🔪 究極真島モード<span>即告知＆ぶった斬り</span></button></div></div><div style="font-size:11px;color:#fbbf24">3,000個上乗せが50%でループ！！</div></div>
-<div id="push-overlay"><div id="push-hint" style="margin-bottom:14px;font-weight:700;color:#fbbf24">好機到来！</div><button id="push-btn">PUSH!</button></div>
-<div id="result-overlay"><div class="res-title">SPECIAL LycoReco RUSH 終了</div><div class="res-card"><div class="res-label">TOTAL 獲得出玉 (<span id="res-ren">0</span>連)</div><div class="res-val-main" id="res-total-balls">0個</div></div><div class="res-card"><div class="res-label">ULTIMATE DRIVE 最大上乗せ獲得</div><div class="res-val-sub" id="res-max-ud">突入なし</div></div><div style="font-size:11px;color:#94a3b8">5秒後に通常時へ戻ります...</div></div>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>eLYCORIS SIMULATOR</title>
+<style>
+  :root {
+    --chisato: #ff3b5c;
+    --takina: #3b82f6;
+    --gold: #fbbf24;
+    --green: #10b981;
+    --bg: #0f111a;
+    --panel: #1a1d2d;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0; background: #000; color: #fff;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+    display: flex; justify-content: center; align-items: center; min-height: 100dvh;
+    overflow: hidden;
+  }
+  #machine {
+    width: 100%; max-width: 430px; height: 100dvh; max-height: 860px;
+    background: linear-gradient(180deg, #1e1b2e 0%, #0d0f17 100%);
+    border: 3px solid #333; display: flex; flex-direction: column; position: relative;
+    transition: border-color 0.1s, box-shadow 0.1s;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-6px, 4px); }
+    30% { transform: translate(6px, -4px); }
+    45% { transform: translate(-5px, -3px); }
+    60% { transform: translate(5px, 3px); }
+    75% { transform: translate(-3px, 2px); }
+  }
+  .shake-hard { animation: shake 0.45s ease-in-out; }
+  .flash-red { border-color: var(--chisato) !important; box-shadow: inset 0 0 40px var(--chisato), 0 0 30px var(--chisato) !important; }
+  .flash-red #top-lamp { background: var(--chisato) !important; }
+  .flash-blue { border-color: var(--takina) !important; box-shadow: inset 0 0 40px var(--takina), 0 0 30px var(--takina) !important; }
+  .flash-blue #top-lamp { background: var(--takina) !important; }
+  .flash-gold { border-color: var(--gold) !important; box-shadow: inset 0 0 45px var(--gold), 0 0 35px var(--gold) !important; }
+  .flash-gold #top-lamp { background: var(--gold) !important; color: #000 !important; }
+  .flash-rainbow { border-color: #fff !important; box-shadow: inset 0 0 50px #ff3b5c, 0 0 40px #3b82f6 !important; }
+  .flash-rainbow #top-lamp { background: linear-gradient(90deg, #f00, #f90, #ff0, #3c3, #39f, #c3f) !important; }
+
+  #top-lamp {
+    height: 28px; background: #111; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px; font-size: 11px; border-bottom: 1px solid #333; transition: background 0.1s; z-index: 5;
+  }
+  #counter {
+    display: grid; grid-template-columns: repeat(4, 1fr); background: #08090f;
+    padding: 6px 4px; text-align: center; border-bottom: 1px solid #2a2e42; z-index: 5;
+  }
+  .cnt-box span { display: block; font-size: 10px; color: #8892b0; }
+  .cnt-box strong { font-size: 15px; color: #38bdf8; font-family: monospace; }
+  #ball-count { color: #fbbf24 !important; }
+
+  #board-wrap {
+    flex: 1; position: relative; margin: 6px; border-radius: 14px; overflow: hidden;
+    border: 3px solid #3f4668; background: radial-gradient(circle at 50% 45%, #281e3b 0%, #0d101b 100%);
+  }
+  #board-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  #lcd {
+    position: relative; width: 100%; height: 100%; z-index: 2;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 8px 10px; background: rgba(12, 15, 26, 0.42);
+  }
+  #lcd.rush-bg { background: rgba(76, 17, 37, 0.45); box-shadow: inset 0 0 25px rgba(255, 59, 92, 0.4); }
+  #lcd.rush-stealth { background: rgba(3, 7, 18, 0.6); }
+  #lcd.ud-bg { background: rgba(92, 67, 8, 0.5); }
+
+  #state-bar { display: flex; justify-content: space-between; align-items: center; z-index: 3; gap: 4px; }
+  #mode-badge { background: rgba(0,0,0,0.75); padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; border: 1px solid #555; }
+  #combo-badge {
+    display: none; background: linear-gradient(90deg, #b91c1c, #d97706); padding: 2px 8px;
+    border-radius: 4px; font-size: 11px; font-weight: 900; color: #fff;
+    border: 1px solid #fef08a; box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+  }
+  #st-remain { font-size: 13px; font-weight: 700; color: var(--gold); text-shadow: 0 1px 4px #000; }
+
+  #telop {
+    text-align: center; min-height: 54px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; z-index: 3;
+    background: rgba(0, 0, 0, 0.58); border-radius: 8px; padding: 5px 6px; border: 1px solid rgba(255,255,255,0.12);
+  }
+  #telop-main { font-size: 14px; font-weight: 900; text-shadow: 0 2px 6px #000; letter-spacing: 0.4px; }
+  #telop-sub { font-size: 11px; color: #e2e8f0; margin-top: 2px; line-height: 1.25; white-space: pre-line; }
+
+  .cu-white { color: #fff !important; }
+  .cu-green { color: #34d399 !important; }
+  .cu-red { color: #ff4d6d !important; text-shadow: 0 0 10px rgba(255, 59, 92, 0.9) !important; }
+  .cu-gold { color: #fbbf24 !important; text-shadow: 0 0 12px rgba(251, 191, 36, 0.95) !important; }
+  .cu-lyco {
+    background: linear-gradient(90deg, #ff3b5c, #fbbf24, #3b82f6, #ff3b5c);
+    -webkit-background-clip: text; color: transparent !important; text-shadow: none !important;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,0.8));
+  }
+
+  #cutin-banner {
+    display: none; width: 100%; padding: 5px 8px; border-radius: 6px; text-align: center;
+    font-size: 12px; font-weight: 900; letter-spacing: 0.5px; z-index: 4;
+    animation: pulse 0.45s infinite alternate;
+  }
+  .ci-blue { background: linear-gradient(90deg, #1e3a8a, #3b82f6, #1e3a8a); border: 1px solid #93c5fd; color: #fff; }
+  .ci-green { background: linear-gradient(90deg, #065f46, #10b981, #065f46); border: 1px solid #6ee7b7; color: #fff; }
+  .ci-red { background: linear-gradient(90deg, #881337, #ff3b5c, #881337); border: 1.5px solid #fda4af; color: #fff; box-shadow: 0 0 14px rgba(255,59,92,0.8); }
+  .ci-gold { background: linear-gradient(90deg, #78350f, #fbbf24, #78350f); border: 2px solid #fef08a; color: #000; box-shadow: 0 0 18px rgba(251,191,36,0.9); }
+  .ci-lyco { background: linear-gradient(90deg, #ff3b5c, #fbbf24, #3b82f6, #ec4899); border: 2px solid #fff; color: #fff; text-shadow: 0 1px 4px #000; box-shadow: 0 0 22px #fff; }
+
+  #reels { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 2px 0; z-index: 3; }
+  .reel {
+    width: 76px; height: 94px; background: rgba(8, 10, 18, 0.82); border: 2px solid #475569;
+    border-radius: 10px; display: flex; justify-content: center; align-items: center;
+    font-size: 48px; font-weight: 900; text-shadow: 0 0 12px rgba(255,255,255,0.4);
+  }
+  .num-odd { color: var(--chisato); text-shadow: 0 0 15px rgba(255,59,92,0.7); }
+  .num-even { color: var(--takina); text-shadow: 0 0 15px rgba(59,130,246,0.7); }
+  .num-special { color: var(--gold); text-shadow: 0 0 18px rgba(251,191,36,0.9); }
+
+  #modeb-lamp-area { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 40px; z-index: 3; }
+  #modeb-lamp { width: 24px; height: 24px; border-radius: 50%; background: rgba(30,41,59,0.85); border: 2px solid #64748b; transition: all 0.2s; }
+  .lamp-blue { background: #3b82f6 !important; border-color: #93c5fd !important; box-shadow: 0 0 16px #3b82f6; }
+  .lamp-green { background: #10b981 !important; border-color: #6ee7b7 !important; box-shadow: 0 0 18px #10b981; }
+  .lamp-red { background: #ff3b5c !important; border-color: #fda4af !important; box-shadow: 0 0 20px #ff3b5c; }
+  .lamp-rainbow { background: linear-gradient(135deg, #f00, #f90, #ff0, #3c3, #39f, #c3f) !important; border-color: #fff !important; box-shadow: 0 0 24px #fff; }
+  #secret-btn {
+    display: none; background: linear-gradient(135deg, #6366f1, #4338ca); color: #fff;
+    border: 1.5px solid #c7d2fe; border-radius: 20px; padding: 4px 12px; font-size: 11px;
+    font-weight: 700; box-shadow: 0 0 12px rgba(99, 102, 241, 0.8); cursor: pointer;
+    animation: pulse 0.5s infinite alternate;
+  }
+
+  #heso-area { display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 3; margin-bottom: 26px; }
+  #reserves { display: flex; gap: 10px; height: 26px; align-items: center; background: rgba(0,0,0,0.5); padding: 2px 10px; border-radius: 14px; }
+  .res-dot { width: 20px; height: 20px; border-radius: 50%; background: #1e293b; border: 2px solid #475569; display: flex; justify-content: center; align-items: center; font-size: 11px; font-weight: 700; transition: all 0.25s; }
+  .res-normal { background: #e2e8f0; border-color: #fff; box-shadow: 0 0 6px #fff; }
+  .res-green { background: #10b981; border-color: #6ee7b7; box-shadow: 0 0 10px #10b981; transform: scale(1.08); }
+  .res-red { background: #ff3b5c; border-color: #fda4af; box-shadow: 0 0 14px #ff3b5c; transform: scale(1.16); }
+  .res-gold { background: #fbbf24; border-color: #fef08a; box-shadow: 0 0 16px #fbbf24; transform: scale(1.22); }
+  .res-special { background: linear-gradient(135deg, #ff3b5c, #fbbf24, #3b82f6); border-color: #fff; box-shadow: 0 0 18px #fff; transform: scale(1.26); }
+
+  #push-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.78); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 15; }
+  #push-btn {
+    width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b81, #d90429);
+    border: 4px solid #fff; color: #fff; font-size: 22px; font-weight: 900;
+    box-shadow: 0 0 30px rgba(255,59,92,0.9); cursor: pointer; animation: pulse 0.7s infinite alternate;
+  }
+  #push-btn.gold-push { background: radial-gradient(circle at 35% 35%, #fef08a, #d97706); color: #000; box-shadow: 0 0 35px #fbbf24; }
+  #push-btn.rainbow-push { background: linear-gradient(135deg, #f00, #f90, #3c3, #39f, #c3f); box-shadow: 0 0 35px #fff; }
+  @keyframes pulse { from { transform: scale(0.95); } to { transform: scale(1.06); } }
+
+  #ud-overlay {
+    position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(45,30,5,0.96) 0%, rgba(10,7,2,0.98) 100%);
+    display: none; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: 14px; text-align: center; z-index: 11;
+  }
+  #ud-overlay.ud-freeze-dark { background: #000 !important; }
+  .ud-header { width: 100%; background: linear-gradient(90deg, transparent, rgba(251,191,36,0.25), transparent); padding: 6px; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+  .ud-title { font-size: 16px; font-weight: 900; color: var(--gold); letter-spacing: 1px; }
+  .ud-total-box { font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 0 12px var(--gold); margin-top: 2px; }
+  #ud-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; }
+  #ud-big-num { font-size: 74px; font-weight: 900; color: #fff; text-shadow: 0 0 25px rgba(251,191,36,0.8); line-height: 1.1; }
+  #ud-msg { font-size: 15px; font-weight: 900; color: #fef08a; margin-top: 8px; }
+  #ud-mode-picker { display: none; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 8px; }
+  .ud-mode-btn { background: #1e293b; border: 2px solid #64748b; border-radius: 10px; padding: 10px 6px; color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .ud-mode-btn span { display: block; font-size: 10px; color: #94a3b8; font-weight: 400; margin-top: 3px; }
+  .ud-mode-btn:active { transform: scale(0.96); border-color: var(--gold); }
+
+  #result-overlay {
+    position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(30,27,46,0.96) 0%, rgba(9,11,18,0.98) 100%);
+    display: none; flex-direction: column; justify-content: center; align-items: center;
+    padding: 16px; text-align: center; z-index: 12;
+  }
+  .res-title { font-size: 16px; font-weight: 900; color: #f87171; letter-spacing: 1px; margin-bottom: 10px; }
+  .res-card { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid #475569; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .res-label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+  .res-val-main { font-size: 32px; font-weight: 900; color: var(--gold); text-shadow: 0 0 15px rgba(251,191,36,0.5); }
+  .res-val-sub { font-size: 20px; font-weight: 900; color: #38bdf8; }
+
+  .custom-bar { background: var(--panel); padding: 6px; display: flex; justify-content: space-between; align-items: center; gap: 4px; border-top: 1px solid #2e344d; z-index: 5; }
+  select, button.mini-btn { background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 6px 4px; font-size: 10px; font-weight: 700; }
+  select { flex: 1; min-width: 0; }
+  #test-sakibare-btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border: none; white-space: nowrap; }
+  #test-ud-btn { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; border: none; white-space: nowrap; }
+
+  #controls { padding: 10px; background: #0b0d14; display: flex; gap: 10px; align-items: center; z-index: 5; }
+  #shoot-btn {
+    flex: 1; height: 56px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--chisato), #b91c1c);
+    color: #fff; font-size: 16px; font-weight: 900; box-shadow: 0 4px 15px rgba(255,59,92,0.4);
+  }
+  #shoot-btn.rush-shoot { background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 4px 15px rgba(59,130,246,0.4); }
+  #shoot-btn.auto-on { background: linear-gradient(135deg, #10b981, #047857); box-shadow: 0 4px 15px rgba(16,185,129,0.4); }
+  #auto-toggle { width: 90px; height: 56px; border-radius: 12px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 12px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="machine">
+  <div id="top-lamp"><span>eLYCORIS SPEC (1/259.7)</span><span id="sound-status">🔇 タップで音ON</span></div>
+  <div id="counter">
+    <div class="cnt-box"><span>総回転</span><strong id="total-spins">0</strong></div>
+    <div class="cnt-box"><span>スタート</span><strong id="current-spins">0</strong></div>
+    <div class="cnt-box"><span>大当り</span><strong id="hit-count">0</strong></div>
+    <div class="cnt-box"><span>差玉</span><strong id="ball-count">0</strong></div>
+  </div>
+  <div id="board-wrap">
+    <canvas id="board-canvas"></canvas>
+    <div id="lcd">
+      <div id="state-bar">
+        <div id="mode-badge">通常時 (左打ち)</div>
+        <div id="combo-badge">注目演出 ×2</div>
+        <div id="st-remain"></div>
+      </div>
+      <div id="telop">
+        <div id="telop-main">カフェリコリコ 営業中</div>
+        <div id="telop-sub">4大注目演出の複合やチャンスアップに注目！</div>
+      </div>
+      <div id="cutin-banner"></div>
+      <div id="reels">
+        <div class="reel num-odd" id="r1">7</div>
+        <div class="reel num-even" id="r2">2</div>
+        <div class="reel num-odd" id="r3">7</div>
+      </div>
+      <div id="modeb-lamp-area">
+        <div id="modeb-lamp"></div>
+        <button id="secret-btn">🔮 裏ボタン (モードB示唆)</button>
+      </div>
+      <div id="heso-area">
+        <div id="reserves">
+          <div class="res-dot" id="res-0"></div>
+          <div class="res-dot" id="res-1"></div>
+          <div class="res-dot" id="res-2"></div>
+          <div class="res-dot" id="res-3"></div>
+        </div>
+      </div>
+      <div id="ud-overlay">
+        <div class="ud-header">
+          <div class="ud-title">⚡ ULTIMATE DRIVE ⚡</div>
+          <div class="ud-total-box" id="ud-total-disp">+6,000個</div>
+        </div>
+        <div id="ud-stage">
+          <div id="ud-big-num">MODE</div>
+          <div id="ud-msg">上乗せ演出モードを選択せよ！</div>
+          <div id="ud-mode-picker">
+            <button class="ud-mode-btn" data-ud="count">⏱️ カウントアップ<span>3→2→1の王道告知</span></button>
+            <button class="ud-mode-btn" data-ud="freeze">⏸️ フリーズ告知<span>突然の時間停止で上乗せ</span></button>
+            <button class="ud-mode-btn" data-ud="ichigeki">💥 一撃入魂<span>ボタン一発で決着！</span></button>
+            <button class="ud-mode-btn" data-ud="majima">🔪 究極真島モード<span>即告知＆ぶった斬り</span></button>
+          </div>
+        </div>
+        <div style="font-size:11px; color:#fbbf24;">3,000個上乗せが50%でループ！！</div>
+      </div>
+      <div id="push-overlay">
+        <div id="push-hint" style="margin-bottom:14px; font-weight:700; color:#fbbf24;">好機到来！</div>
+        <button id="push-btn">PUSH!</button>
+      </div>
+      <div id="result-overlay">
+        <div class="res-title">SPECIAL LycoReco RUSH 終了</div>
+        <div class="res-card">
+          <div class="res-label">TOTAL 獲得出玉 (<span id="res-ren">0</span>連)</div>
+          <div class="res-val-main" id="res-total-balls">0個</div>
+        </div>
+        <div class="res-card">
+          <div class="res-label">ULTIMATE DRIVE 最大上乗せ獲得</div>
+          <div class="res-val-sub" id="res-max-ud">突入なし</div>
+        </div>
+        <div style="font-size:11px; color:#94a3b8;">5秒後に通常時へ戻ります...</div>
+      </div>
+    </div>
+  </div>
+  <div class="custom-bar" id="normal-custom-bar">
+    <select id="sakibare-select">
+      <option value="off">先バレ:OFF</option>
+      <option value="chisato" selected>千束(40%)</option>
+      <option value="takina">たきな(25%/LT)</option>
+      <option value="kurumi">クルミ(99%/LT)</option>
+      <option value="mizuki">ミズキ(15%)</option>
+      <option value="majima">真島[裏](40%)</option>
+      <option value="pair">千束＆たきな[裏]</option>
+    </select>
+    <button class="mini-btn" id="test-sakibare-btn">⚡先バレ試打</button>
+    <button class="mini-btn" id="test-ud-btn">⚡UD試打</button>
+    <button class="mini-btn" id="reset-btn">ﾘｾｯﾄ</button>
+  </div>
+  <div class="custom-bar" id="rush-custom-bar" style="display:none;">
+    <select id="rush-mode-select">
+      <option value="battle">演出:バトルモード</option>
+      <option value="iwakan">演出:違和感告知</option>
+      <option value="stealth">演出:ひっそり告知</option>
+    </select>
+    <select id="rush-custom-select">
+      <option value="chisato" selected>先バレ:千束(90%)</option>
+      <option value="takina">先バレ:たきな(50%)</option>
+      <option value="off">RUSH先バレ:OFF</option>
+    </select>
+  </div>
+  <div id="controls">
+    <button id="shoot-btn">玉を打つ (左打ち)</button>
+    <button id="auto-toggle">オート打出し<br>OFF</button>
+  </div>
 </div>
-<div class="custom-bar" id="normal-custom-bar"><select id="sakibare-select"><option value="off">先バレ:OFF</option><option value="chisato" selected>千束(40%)</option><option value="takina">たきな(25%/LT)</option><option value="kurumi">クルミ(99%/LT)</option><option value="mizuki">ミズキ(15%)</option><option value="majima">真島[裏](40%)</option><option value="pair">千束＆たきな[裏]</option></select><button class="mini-btn" id="test-sakibare-btn">⚡先バレ試打</button><button class="mini-btn" id="test-ud-btn">⚡UD試打</button><button class="mini-btn" id="reset-btn">ﾘｾｯﾄ</button></div>
-<div class="custom-bar" id="rush-custom-bar" style="display:none"><select id="rush-mode-select"><option value="battle">演出:バトルモード</option><option value="iwakan">演出:違和感告知</option><option value="stealth">演出:ひっそり告知</option></select><select id="rush-custom-select"><option value="chisato" selected>先バレ:千束(90%)</option><option value="takina">先バレ:たきな(50%)</option><option value="off">RUSH先バレ:OFF</option></select></div>
-<div id="controls"><button id="shoot-btn">玉を打つ (左打ち)</button><button id="auto-toggle">オート打出し<br>OFF</button></div>
-</div><script>
-(()=>{let audioCtx=null;function initAudio(){if(!audioCtx){audioCtx=new(window.AudioContext||window.webkitAudioContext)();document.getElementById('sound-status').textContent='🔊 音ON'}if(audioCtx.state==='suspended')audioCtx.resume()}
-function playTone(f,t,d,v=.2,dl=0,s=null){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain(),tm=audioCtx.currentTime+dl;o.type=t;o.frequency.setValueAtTime(f,tm);if(s)o.frequency.exponentialRampToValueAtTime(s,tm+d);g.gain.setValueAtTime(v,tm);g.gain.exponentialRampToValueAtTime(.001,tm+d);o.connect(g);g.connect(audioCtx.destination);o.start(tm);o.stop(tm+d)}
-function triggerVibe(p=[120,60,220]){if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}const m=document.getElementById('machine');m.classList.remove('shake-hard');void m.offsetWidth;m.classList.add('shake-hard')}
-const seShoot=()=>playTone(520,'triangle',.05,.035),seHeso=()=>{playTone(880,'sine',.12,.09);playTone(1320,'sine',.15,.09,.06)},seResUp=()=>{playTone(740,'sine',.12,.15);playTone(1108,'triangle',.25,.18,.08)},seCountTick=()=>playTone(880,'square',.08,.18),seFreezeBoom=()=>{playTone(110,'sawtooth',.6,.4,0,30);[523,784,1046,1568].forEach((f,i)=>playTone(f,'square',.35,.25,.15+i*.06))};
-function seSecret(c){if(c==='rainbow')[523,659,784,1046,1318].forEach((f,i)=>playTone(f,'triangle',.25,.22,i*.06));else if(c==='red'){playTone(880,'square',.2,.2);playTone(1174,'square',.3,.2,.1)}else playTone(660,'sine',.22,.18)}
-function seSakibare(tp){playTone(130,'sawtooth',.45,.35,0,45);playTone(90,'sine',.5,.4,0,35);if(tp==='chisato'){playTone(587.33,'square',.14,.25,.05);playTone(1174.66,'sawtooth',.45,.28,.16)}else if(tp==='takina'){playTone(659.25,'triangle',.15,.28,.05);playTone(987.77,'sine',.45,.3,.18)}else if(tp==='mizuki'){playTone(440,'sine',.2,.25,.05);playTone(554.37,'sine',.3,.25,.15)}else if(tp==='majima'){playTone(220,'sawtooth',.2,.3,.04,180);playTone(880,'square',.4,.25,.16)}else[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>playTone(f,'sawtooth',.35,.24,i*.07))}
-const seWin=()=>[523,659,784,1046,784,1046].forEach((f,i)=>playTone(f,'square',.22,.2,i*.11));
-const IWAKAN_LIST=['図柄の停止順が【右 → 左 → 中】に変化！','上部枠ランプが一瞬だけ消灯！','変動開始時のリール回転音が無音！','テンパイ音声が通常と違うボイス！','右図柄がわずかに拡大して停止！','残り回転数カウンターが一瞬虹色に発光！','保留アイコンが逆回転アクション！','BGMのテンポが一瞬だけスローダウン！','効果音が遅れて鳴る違和感発生！','下パネル・枠ランプが高速点滅！'];
-const state={totalSpins:0,currentSpins:0,hits:0,balls:0,mode:'NORMAL',stRemain:0,reserves:[],isSpinning:false,autoShoot:false,pushResolver:null,ltTotalBalls:0,ltRenCount:0,ltMaxUdBalls:0,secretActive:false,secretUsed:false};
-const $=id=>document.getElementById(id),elMachine=$('machine'),elTotal=$('total-spins'),elCurr=$('current-spins'),elHits=$('hit-count'),elBalls=$('ball-count'),elLcd=$('lcd'),elBadge=$('mode-badge'),elSt=$('st-remain'),elTelopMain=$('telop-main'),elTelopSub=$('telop-sub'),reels=[$('r1'),$('r2'),$('r3')],pushOverlay=$('push-overlay'),pushHint=$('push-hint'),pushBtn=$('push-btn'),shootBtn=$('shoot-btn'),normalCustomBar=$('normal-custom-bar'),rushCustomBar=$('rush-custom-bar'),modeBLamp=$('modeb-lamp'),secretBtn=$('secret-btn'),resultOverlay=$('result-overlay'),udOverlay=$('ud-overlay'),udTotalDisp=$('ud-total-disp'),udBigNum=$('ud-big-num'),udMsg=$('ud-msg'),udModePicker=$('ud-mode-picker');
-const resetModeBLamp=()=>modeBLamp.className='';
-function updateUI(){elTotal.textContent=state.totalSpins;elCurr.textContent=state.currentSpins;elHits.textContent=state.hits;elBalls.textContent=(state.balls>0?'+':'')+state.balls;elBalls.style.color=state.balls>=0?'#fbbf24':'#f87171';for(let i=0;i<4;i++){const d=$(`res-${i}`);d.className='res-dot';d.textContent='';if(state.reserves[i]){const r=state.reserves[i];d.classList.add(`res-${r.color}`);if(r.icon)d.textContent=r.icon}}elLcd.classList.remove('rush-bg','rush-stealth','ud-bg');if(state.mode==='NORMAL'){elBadge.textContent='通常時 (左打ち)';elSt.textContent='';normalCustomBar.style.display='flex';rushCustomBar.style.display='none';shootBtn.classList.remove('rush-shoot');if(!state.autoShoot)shootBtn.textContent='玉を打つ (左打ち)'}else{const rm=$('rush-mode-select').value;elLcd.classList.add(rm==='stealth'?'rush-stealth':'rush-bg');elBadge.textContent=`LT RUSH [${{battle:'バトル',iwakan:'違和感',stealth:'ひっそり'}[rm]}]`;elSt.textContent=`残り ${state.stRemain} 回転`;normalCustomBar.style.display='none';rushCustomBar.style.display='flex';shootBtn.classList.add('rush-shoot');if(!state.autoShoot)shootBtn.textContent='玉を打つ (右打ち)'}}
-$('rush-mode-select').addEventListener('change',updateUI);
-const flashMachine=(c,m=900)=>{elMachine.classList.add(c);setTimeout(()=>elMachine.classList.remove(c),m)};
-function rollSecretLampColor(b){const r=Math.random();return b?(r<.04?'rainbow':r<.52?'red':r<.90?'green':'blue'):(r<.00004?'rainbow':r<.12?'red':r<.50?'green':'blue')}
-async function offerSecretButton(ms=3000){resetModeBLamp();state.secretActive=true;state.secretUsed=false;secretBtn.style.display='inline-block';await wait(ms);state.secretActive=false;secretBtn.style.display='none'}
-secretBtn.addEventListener('click',()=>{initAudio();if(!state.secretActive||state.secretUsed)return;state.secretUsed=true;secretBtn.style.display='none';const lc=rollSecretLampColor(state.mode==='RUSH_B');resetModeBLamp();modeBLamp.classList.add(`lamp-${lc}`);seSecret(lc);triggerVibe([80])});
-function drawLot(){const r=Math.random();if(state.mode==='NORMAL'){if(r<1/259.7){const s=Math.random();return s<.001?{win:true,type:'PREMIUM',balls:1500,rush:true}:s<.45?{win:true,type:'ZUGARA',balls:600,rush:true}:s<.5?{win:true,type:'CHINANAGO',balls:310,rush:true}:s<.8?{win:true,type:'ZUGARA',balls:600,rush:false}:{win:true,type:'CHINANAGO',balls:310,rush:false}}return{win:false}}return r<1/97.1?{win:true,type:'RUSH_HIT'}:{win:false}}
-function decideReserveAppearance(l,sb,c){if(sb){if(c==='kurumi'||c==='pair')return{color:'special',icon:'★'};if(c==='takina')return{color:'red',icon:''};if(l.win&&Math.random()<.4)return{color:'gold',icon:''};return{color:Math.random()<.6?'red':'green',icon:''}}if(l.win){const p=Math.random();return l.rush&&p<.18?{color:'special',icon:'🍨'}:p<.45?{color:'gold',icon:''}:p<.75?{color:'red',icon:''}:{color:'green',icon:''}}const p=Math.random();return p<.003?{color:'gold',icon:''}:p<.025?{color:'red',icon:''}:p<.09?{color:'green',icon:''}:{color:'normal',icon:''}}
-function fireSakibareEffect(ct){seSakibare(ct);triggerVibe([150,50,250]);flashMachine({chisato:'flash-red',takina:'flash-blue',kurumi:'flash-rainbow',mizuki:'flash-blue',majima:'flash-red',pair:'flash-rainbow'}[ct]||'flash-red',1100);elTelopMain.textContent=`⚡ ${{chisato:'千束',takina:'たきな (LT濃厚!)',kurumi:'クルミ (LT濃厚!)',mizuki:'ミズキ',majima:'真島',pair:'千束＆たきな (大当り濃厚!)'}[ct]} 先バレ発生！ ⚡`;elTelopSub.textContent='当該変動の展開に注目！'}
-function triggerTestSakibare(){initAudio();if(state.mode!=='NORMAL'){state.mode='NORMAL';state.stRemain=0;state.reserves=[];resetModeBLamp()}if(state.reserves.length>=4)return;let c=$('sakibare-select').value;if(c==='off'){c='chisato';$('sakibare-select').value='chisato'}const isW=Math.random()<{chisato:.4,takina:.25,kurumi:.99,mizuki:.15,majima:.4,pair:1}[c],lot=isW?{win:true,type:'ZUGARA',balls:600,rush:(c==='kurumi'||c==='takina')?true:Math.random()<.5}:{win:false};fireSakibareEffect(c);const a=decideReserveAppearance(lot,true,c);state.reserves.push({lot,color:a.color,icon:a.icon,sakibare:true});updateUI();processNextSpin()}
-async function triggerTestUd(){initAudio();if(state.isSpinning)return;state.isSpinning=true;state.reserves=[];if(state.mode==='NORMAL'){state.ltTotalBalls=0;state.ltRenCount=0;state.ltMaxUdBalls=0}state.hits++;state.ltRenCount++;state.currentSpins=0;setReels(7,7,7);await runUltimateDrive('');state.mode='RUSH_A';state.stRemain=132;state.reserves=[];updateUI();await offerSecretButton(3000);state.isSpinning=false;updateUI()}
-function triggerEntry(){if(state.reserves.length>=4)return;seHeso();const lot=drawLot();if(state.mode==='NORMAL'){const c=$('sakibare-select').value;let sb=false;if(c!=='off'){const cfg={chisato:{win:.95,lose:.0055,lt:false},takina:{win:.51,lose:.0059,lt:true},kurumi:{win:.45,lose:.00002,lt:true},mizuki:{win:.96,lose:.021,lt:false},majima:{win:.95,lose:.0055,lt:false},pair:{win:.91,lose:0,lt:false}}[c],ew=lot.win&&lot.type!=='CHINANAGO'&&(!cfg.lt||lot.rush);if((ew&&Math.random()<cfg.win)||(!lot.win&&Math.random()<cfg.lose)){sb=true;fireSakibareEffect(c)}}const a=decideReserveAppearance(lot,sb,c);state.reserves.push({lot,color:a.color,icon:a.icon,sakibare:sb})}else{const rc=$('rush-custom-select').value;let rs=false;if(lot.win&&rc!=='off'&&Math.random()<(rc==='chisato'?.9:.5)){rs=true;seSakibare(rc);triggerVibe([180,60,300]);flashMachine(rc==='chisato'?'flash-red':'flash-blue',1000);elTelopMain.textContent=rc==='chisato'?'💖 千束ボイス「大当たりだよ！」 💖':'💙 たきなボイス「外しません！」 💙';elTelopSub.textContent='入賞時先バレ大当り濃厚！！'}state.reserves.push({lot,color:rs?'special':(lot.win&&Math.random()<.35?'red':'normal'),icon:rs?'!':'',sakibare:rs})}updateUI();processNextSpin()}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function waitForPush(h,rb=false){return new Promise(r=>{pushHint.textContent=h;pushBtn.className=rb?'rainbow-push':'';pushOverlay.style.display='flex';state.pushResolver=()=>{pushOverlay.style.display='none';pushBtn.className='';state.pushResolver=null;r()}})}
-pushBtn.addEventListener('click',()=>{initAudio();triggerVibe([80]);if(state.pushResolver)state.pushResolver()});
-function waitForUdModeSelection(){return new Promise(r=>{udBigNum.textContent='SELECT';udBigNum.style.fontSize='42px';udBigNum.style.color='#fbbf24';udMsg.textContent='上乗せ演出モードを選択せよ！';udModePicker.style.display='grid';const h=e=>{const b=e.target.closest('.ud-mode-btn');if(!b)return;initAudio();const s=b.dataset.ud;udModePicker.removeEventListener('click',h);udModePicker.style.display='none';r(s)};udModePicker.addEventListener('click',h)})}
-async function runUltimateDrive(iw){let tu=6000;state.balls+=6000;state.ltTotalBalls+=6000;triggerVibe([250,80,250,80,500]);flashMachine('flash-rainbow',2000);elTelopMain.textContent='⚡ ULTIMATE DRIVE 突入！ (+6,000個) ⚡';elTelopSub.textContent=`3,000個上乗せが50%でループ！！${iw}`;updateUI();udTotalDisp.textContent=`+${tu.toLocaleString()}個`;udOverlay.classList.remove('ud-freeze-dark');udOverlay.style.display='flex';const um=await waitForUdModeSelection();while(true){const add=Math.random()<.5;udBigNum.style.fontSize='74px';if(um==='count'){const cc=add&&Math.random()<.65;for(let c=3;c>=1;c--){udBigNum.textContent=c;udBigNum.style.color=(cc&&c<=2)?'#ff3b5c':'#fff';udMsg.textContent=(cc&&c===1)?'🔥 赤文字変化！期待度急上昇！ 🔥':'カウントゼロでボタンを叩け！';seCountTick();await wait(550)}udBigNum.textContent='0';await waitForPush('上乗せジャッジ！PUSH！',add&&Math.random()<.35)}else if(um==='freeze'){udBigNum.textContent='・・・';udBigNum.style.color='#94a3b8';udMsg.textContent='画面暗転・フリーズ発生で上乗せ濃厚...';await wait(900);if(add){udOverlay.classList.add('ud-freeze-dark');udBigNum.textContent='FREEZE';udBigNum.style.fontSize='46px';udBigNum.style.color='#38bdf8';udMsg.textContent='⏸️ TIME STOP!! 時間停止フリーズ発生！ ⏸️';seFreezeBoom();triggerVibe([300,100,400]);await wait(1100);udOverlay.classList.remove('ud-freeze-dark')}else await wait(650)}else if(um==='ichigeki'){udBigNum.textContent='一撃';udBigNum.style.fontSize='56px';udBigNum.style.color='#ff3b5c';udMsg.textContent='一撃ボタンに魂を込めろ！';await wait(500);await waitForPush('一撃上乗せジャッジ！PUSH！',add&&Math.random()<.45)}else{udBigNum.textContent='真島';udBigNum.style.fontSize='56px';udBigNum.style.color='#fbbf24';udMsg.textContent='「まだまだ楽しませろよォ！！」';await wait(450);if(add&&Math.random()<.55){udBigNum.textContent='⚡斬⚡';udMsg.textContent='🔥 真島・開幕即告知！！ 🔥'}else await waitForPush('真島をねじ伏せろ！PUSH！',add&&Math.random()<.35)}if(add){seWin();triggerVibe([200,60,300]);flashMachine('flash-gold',1100);tu+=3000;state.balls+=3000;state.ltTotalBalls+=3000;udTotalDisp.textContent=`+${tu.toLocaleString()}個`;udBigNum.textContent='+3,000';udBigNum.style.fontSize='54px';udBigNum.style.color='#fbbf24';udMsg.textContent='🚀 上乗せ成功！！次セットへ継続！ 🚀';updateUI();await wait(1300)}else{udBigNum.textContent='END';udBigNum.style.fontSize='54px';udBigNum.style.color='#94a3b8';udMsg.textContent=`上乗せ終了！UD獲得：+${tu.toLocaleString()}個`;await wait(1400);break}}udOverlay.style.display='none';if(tu>state.ltMaxUdBalls)state.ltMaxUdBalls=tu;elTelopSub.textContent=`ULTIMATE DRIVE 終了！総獲得 +${tu.toLocaleString()}個`}
-const setReels=(a,b,c)=>[a,b,c].forEach((n,i)=>{const e=reels[i];e.textContent=n;e.className='reel '+(n==='S'?'num-special':(n%2===1?'num-odd':'num-even'))});
-function checkReserveUpgrade(cu){if(cu.color==='normal'||cu.color==='green'){if(cu.lot.win&&Math.random()<.55){seResUp();cu.color=cu.lot.rush&&Math.random()<.3?'gold':'red';elTelopSub.textContent=`✨ 保留が【${cu.color==='gold'?'金':'赤'}保留】に変化！ ✨`}else if(!cu.lot.win&&cu.color==='normal'&&Math.random()<.04){seResUp();cu.color='green';elTelopSub.textContent='✨ 保留が【緑保留】に変化！ ✨'}}}
-async function showLtResultScreen(){$('res-ren').textContent=state.ltRenCount;$('res-total-balls').textContent=`${state.ltTotalBalls.toLocaleString()}個`;$('res-max-ud').textContent=state.ltMaxUdBalls>0?`+${state.ltMaxUdBalls.toLocaleString()}個`:'突入なし';resultOverlay.style.display='flex';await wait(5000);resultOverlay.style.display='none';resetModeBLamp()}
-async function processNextSpin(){if(state.isSpinning||state.reserves.length===0)return;state.isSpinning=true;const cu=state.reserves.shift();state.totalSpins++;state.currentSpins++;if(state.mode!=='NORMAL')state.stRemain--;if(state.mode==='NORMAL')checkReserveUpgrade(cu);updateUI();const{lot,sakibare,color}=cu,hc=['red','gold','special'].includes(color),ir=lot.win||sakibare||hc||Math.random()<.08,st=setInterval(()=>{const rd=()=>Math.floor(Math.random()*8)+1;setReels(rd(),rd(),rd())},80);if(state.mode==='NORMAL'){elTelopMain.textContent=color==='special'?'🍨 リコリス / パフェ保留 出現中！ 🍨':color==='gold'?'👑 金保留 出現中！激アツ！ 👑':color==='red'?'🔥 赤保留 出現中！大チャンス！ 🔥':sakibare?'🔥 先バレ当該変動！ 🔥':'変動中...';await wait(ir?2000:1400);if(!ir){clearInterval(st);const a=Math.floor(Math.random()*8)+1,b=(a%8)+1,c=Math.floor(Math.random()*8)+1;setReels(a,b,c);await wait(450)}else{clearInterval(st);const rn=lot.win&&lot.type==='PREMIUM'?'S':(lot.rush?7:4);setReels(rn,'?',rn);elTelopMain.textContent='リーチ発生！';playTone(660,'sine',.2,.15);await wait(1100);if(lot.win||sakibare||hc||Math.random()<.35){elTelopMain.textContent=lot.win&&Math.random()<.5?'⚔️ 真島最終決戦SPリーチ ⚔️':'🔫 ミッションSPリーチ';elTelopSub.textContent='リコリコ柄・金チャンスアップで期待大！';await wait(1200);await waitForPush('ボタンを押して決着をつけろ！')}if(lot.win){seWin();triggerVibe([200,80,200,80,400]);flashMachine('flash-gold',1600);if(lot.type==='CHINANAGO'){setReels(2,5,6);elTelopMain.textContent='🐠 チンアナゴBONUS (310個) 🐠'}else{setReels(rn,rn,rn);elTelopMain.textContent=lot.type==='PREMIUM'?'👑 Premium LycoReco BONUS 👑':'🎉 Lycoris BONUS 🎉'}state.hits++;state.balls+=lot.balls;state.currentSpins=0;if(lot.rush){state.ltTotalBalls=lot.balls;state.ltRenCount=1;state.ltMaxUdBalls=0;state.mode=Math.random()<.3?'RUSH_B':'RUSH_A';state.stRemain=132;state.reserves=[];elTelopSub.textContent='SPECIAL LycoReco RUSH (LT) 突入！！\n裏ボタンでモードB示唆をチェック！';updateUI();await offerSecretButton(3000)}else{elTelopSub.textContent=`出玉 +${lot.balls}個 獲得！（通常時へ）`;updateUI();await wait(1800)}}else{setReels(rn,rn==='S'?3:(rn%8)+1,rn);elTelopMain.textContent='ハズレ...';elTelopSub.textContent='';await wait(700)}}}else{const rm=$('rush-mode-select').value;elTelopMain.textContent=rm==='battle'?(sakibare?'🔥 勝利濃厚バトル発生！ 🔥':'バトルモード消化中'):rm==='iwakan'?'違和感告知モード消化中':'・・・（ひっそり告知中）・・・';elTelopSub.textContent=rm==='battle'?'敵を撃破して出玉を掴み取れ！':rm==='iwakan'?'違和感発生で大当り濃厚！':'突然の告知発生で大当り！';await wait(lot.win?950:680);clearInterval(st);if(lot.win){seWin();triggerVibe([150,60,250]);setReels(7,7,7);state.hits++;state.ltRenCount++;state.currentSpins=0;const iw=rm==='iwakan'?`\n👀 ${IWAKAN_LIST[Math.floor(Math.random()*IWAKAN_LIST.length)]}`:'';if(state.mode==='RUSH_A'){state.balls+=750;state.ltTotalBalls+=750;elTelopMain.textContent='💥 RUSH BONUS (+750個) 💥';if(Math.random()<.5){state.mode='RUSH_B';elTelopSub.textContent=`上位モード(モードB)へ昇格！${iw}`}else elTelopSub.textContent=`SPECIAL LycoReco RUSH 継続！${iw}`;flashMachine('flash-red',1000);updateUI();await offerSecretButton(3000)}else{if(Math.random()<.5){state.balls+=3000;state.ltTotalBalls+=3000;elTelopMain.textContent='🔥 3000 BONUS (+3,000個) 🔥';elTelopSub.textContent=`SPECIAL LycoReco RUSH 継続！${iw}`;state.mode='RUSH_A';flashMachine('flash-gold',1200);updateUI();await offerSecretButton(3000)}else{await runUltimateDrive(iw);state.mode='RUSH_A';updateUI();await offerSecretButton(3000)}}state.stRemain=132;state.reserves=[]}else{setReels(1,3,5);await wait(170);if(state.stRemain<=0){state.mode='NORMAL';state.reserves=[];updateUI();await showLtResultScreen();elTelopMain.textContent='カフェリコリコ 営業中';elTelopSub.textContent='通常時へ戻りました'}}}state.isSpinning=false;updateUI();if(state.reserves.length>0)processNextSpin()}
-function shootBall(){initAudio();seShoot();if(state.mode==='NORMAL'){state.balls-=1;if(Math.random()<1/12.5)triggerEntry()}else{if(Math.random()<.5)triggerEntry()}updateUI()}
-const autoBtn=$('auto-toggle');let holdTimer=null;
-shootBtn.addEventListener('pointerdown',()=>{shootBall();holdTimer=setInterval(shootBall,320)});
-window.addEventListener('pointerup',()=>clearInterval(holdTimer));
-setInterval(()=>{if(state.autoShoot)shootBall()},320);
-autoBtn.addEventListener('click',()=>{initAudio();state.autoShoot=!state.autoShoot;autoBtn.innerHTML=state.autoShoot?'オート打出し<br>ON':'オート打出し<br>OFF';shootBtn.classList.toggle('auto-on',state.autoShoot);updateUI()});
-$('test-sakibare-btn').addEventListener('click',triggerTestSakibare);
-$('test-ud-btn').addEventListener('click',triggerTestUd);
-$('reset-btn').addEventListener('click',()=>{state.totalSpins=0;state.currentSpins=0;state.hits=0;state.balls=0;state.mode='NORMAL';state.stRemain=0;state.reserves=[];state.ltTotalBalls=0;state.ltRenCount=0;state.ltMaxUdBalls=0;resetModeBLamp();udOverlay.style.display='none';resultOverlay.style.display='none';elTelopMain.textContent='データをリセットしました';elTelopSub.textContent='';updateUI()});
-updateUI()})();
-</script></body></html>
+<script>
+(() => {
+  let audioCtx = null;
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      document.getElementById('sound-status').textContent = '🔊 音ON';
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(f, t, d, v = 0.2, dl = 0, s = null) {
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const tm = audioCtx.currentTime + dl;
+    o.type = t;
+    o.frequency.setValueAtTime(f, tm);
+    if (s) o.frequency.exponentialRampToValueAtTime(s, tm + d);
+    g.gain.setValueAtTime(v, tm);
+    g.gain.exponentialRampToValueAtTime(0.001, tm + d);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(tm);
+    o.stop(tm + d);
+  }
+
+  function triggerVibe(p = [120, 60, 220]) {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(p); } catch (e) {}
+    }
+    const m = document.getElementById('machine');
+    m.classList.remove('shake-hard');
+    void m.offsetWidth;
+    m.classList.add('shake-hard');
+  }
+
+  const seShoot = () => playTone(520, 'triangle', 0.05, 0.035);
+  const sePin = () => playTone(1850 + Math.random() * 400, 'sine', 0.02, 0.015);
+  const seHeso = () => { playTone(880, 'sine', 0.12, 0.09); playTone(1320, 'sine', 0.15, 0.09, 0.06); };
+  const seResUp = () => { playTone(740, 'sine', 0.12, 0.15); playTone(1108, 'triangle', 0.25, 0.18, 0.08); };
+  const seCountTick = () => playTone(880, 'square', 0.08, 0.18);
+  const seCu = () => playTone(980, 'sawtooth', 0.18, 0.18);
+  const seFreezeBoom = () => {
+    playTone(110, 'sawtooth', 0.6, 0.4, 0, 30);
+    [523, 784, 1046, 1568].forEach((f, i) => playTone(f, 'square', 0.35, 0.25, 0.15 + i * 0.06));
+  };
+
+  function seSecret(c) {
+    if (c === 'rainbow') [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, 'triangle', 0.25, 0.22, i * 0.06));
+    else if (c === 'red') { playTone(880, 'square', 0.2, 0.2); playTone(1174, 'square', 0.3, 0.2, 0.1); }
+    else playTone(660, 'sine', 0.22, 0.18);
+  }
+
+  function seSakibare(tp) {
+    playTone(130, 'sawtooth', 0.45, 0.35, 0, 45);
+    playTone(90, 'sine', 0.5, 0.4, 0, 35);
+    if (tp === 'chisato') { playTone(587.33, 'square', 0.14, 0.25, 0.05); playTone(1174.66, 'sawtooth', 0.45, 0.28, 0.16); }
+    else if (tp === 'takina') { playTone(659.25, 'triangle', 0.15, 0.28, 0.05); playTone(987.77, 'sine', 0.45, 0.3, 0.18); }
+    else if (tp === 'mizuki') { playTone(440, 'sine', 0.2, 0.25, 0.05); playTone(554.37, 'sine', 0.3, 0.25, 0.15); }
+    else if (tp === 'majima') { playTone(220, 'sawtooth', 0.2, 0.3, 0.04, 180); playTone(880, 'square', 0.4, 0.25, 0.16); }
+    else [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 'sawtooth', 0.35, 0.24, i * 0.07));
+  }
+
+  const seWin = () => [523, 659, 784, 1046, 784, 1046].forEach((f, i) => playTone(f, 'square', 0.22, 0.2, i * 0.11));
+
+  const IWAKAN_LIST = [
+    '図柄の停止順が【右 → 左 → 中】に変化！',
+    '上部枠ランプが一瞬だけ消灯！',
+    '変動開始時のリール回転音が無音！',
+    'テンパイ音声が通常と違うボイス！',
+    '右図柄がわずかに拡大して停止！',
+    '残り回転数カウンターが一瞬虹色に発光！',
+    '保留アイコンが逆回転アクション！',
+    'BGMのテンポが一瞬だけスローダウン！',
+    '効果音が遅れて鳴る違和感発生！',
+    '下パネル・枠ランプが高速点滅！'
+  ];
+
+  const state = {
+    totalSpins: 0, currentSpins: 0, hits: 0, balls: 0,
+    mode: 'NORMAL', stRemain: 0, reserves: [], isSpinning: false,
+    autoShoot: false, pushResolver: null, ltTotalBalls: 0,
+    ltRenCount: 0, ltMaxUdBalls: 0, secretActive: false, secretUsed: false
+  };
+
+  const $ = id => document.getElementById(id);
+  const elMachine = $('machine'), elTotal = $('total-spins'), elCurr = $('current-spins'), elHits = $('hit-count'), elBalls = $('ball-count');
+  const elLcd = $('lcd'), elBadge = $('mode-badge'), elCombo = $('combo-badge'), elSt = $('st-remain');
+  const elTelopMain = $('telop-main'), elTelopSub = $('telop-sub'), elCutin = $('cutin-banner');
+  const reels = [$('r1'), $('r2'), $('r3')], pushOverlay = $('push-overlay'), pushHint = $('push-hint'), pushBtn = $('push-btn');
+  const shootBtn = $('shoot-btn'), normalCustomBar = $('normal-custom-bar'), rushCustomBar = $('rush-custom-bar');
+  const modeBLamp = $('modeb-lamp'), secretBtn = $('secret-btn'), resultOverlay = $('result-overlay');
+  const udOverlay = $('ud-overlay'), udTotalDisp = $('ud-total-disp'), udBigNum = $('ud-big-num'), udMsg = $('ud-msg'), udModePicker = $('ud-mode-picker');
+
+  const canvas = $('board-canvas'), ctx = canvas.getContext('2d');
+  let W = 0, H = 0, pins = [], flyBalls = [], hesoFlash = 0, denchuFlash = 0;
+
+  function buildBoard() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    W = canvas.width = r.width;
+    H = canvas.height = r.height;
+    pins = [];
+    const add = (rx, ry, g = false) => pins.push({ x: W * rx, y: H * ry, r: g ? 3.8 : 2.8, gold: g });
+    [0.44, 0.48, 0.52, 0.56].forEach(x => add(x, 0.08, true));
+    [[0.16, 0.22], [0.22, 0.26], [0.14, 0.32], [0.20, 0.36], [0.26, 0.40], [0.15, 0.46], [0.22, 0.50], [0.17, 0.56], [0.24, 0.60], [0.30, 0.65], [0.21, 0.69], [0.28, 0.73], [0.35, 0.78], [0.40, 0.82]].forEach(p => add(p[0], p[1]));
+    add(0.19, 0.63, true); add(0.455, 0.865, true); add(0.545, 0.865, true);
+    [[0.82, 0.22], [0.88, 0.27], [0.80, 0.34], [0.87, 0.39], [0.81, 0.47], [0.88, 0.52], [0.82, 0.60], [0.88, 0.66], [0.81, 0.73], [0.76, 0.79], [0.71, 0.84]].forEach(p => add(p[0], p[1]));
+    add(0.84, 0.56, true);
+  }
+  window.addEventListener('resize', buildBoard);
+  setTimeout(buildBoard, 50);
+
+  function spawnPhysicalBall(isR) {
+    if (!W) buildBoard();
+    const wh = isR ? (Math.random() < 0.5) : (Math.random() < (1 / 12.5));
+    flyBalls.push({
+      x: W * 0.06, y: H * 0.88,
+      vx: isR ? W * 0.014 : W * 0.004,
+      vy: isR ? -H * 0.037 : -H * 0.036,
+      phase: 'up', isR, wh,
+      tx: isR ? W * 0.74 : (wh ? W * 0.5 : W * (Math.random() < 0.5 ? 0.33 : 0.67)),
+      age: 0
+    });
+  }
+
+  function stepBoard() {
+    if (W && H) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(251,191,36,0.28)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(W * 0.5, H * 0.46, Math.min(W, H) * 0.46, Math.PI * 0.85, Math.PI * 2.15);
+      ctx.stroke();
+
+      const hx = W * 0.5, hy = H * 0.905, dx = W * 0.74, dy = H * 0.88;
+      ctx.fillStyle = hesoFlash > 0 ? '#ff3b5c' : '#334155';
+      ctx.strokeStyle = hesoFlash > 0 ? '#fff' : '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(hx - 16, hy - 8, 32, 16, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('START', hx, hy + 3);
+      if (hesoFlash > 0) hesoFlash--;
+
+      ctx.fillStyle = denchuFlash > 0 ? '#3b82f6' : '#1e293b';
+      ctx.strokeStyle = denchuFlash > 0 ? '#fff' : '#38bdf8';
+      ctx.beginPath(); ctx.roundRect(dx - 15, dy - 7, 30, 14, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 8px sans-serif'; ctx.fillText('RUSH', dx, dy + 3);
+      if (denchuFlash > 0) denchuFlash--;
+
+      for (const p of pins) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.gold ? '#fbbf24' : '#cbd5e1'; ctx.fill();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1; ctx.stroke();
+      }
+
+      for (let i = flyBalls.length - 1; i >= 0; i--) {
+        const b = flyBalls[i];
+        b.age++;
+        if (b.phase === 'up') {
+          b.x += b.vx; b.y += b.vy; b.vy += H * 0.0011;
+          if (b.y < H * 0.12) {
+            b.phase = 'fall';
+            b.x = b.isR ? W * (0.76 + Math.random() * 0.12) : W * (0.15 + Math.random() * 0.22);
+            b.vy = H * 0.004;
+            b.vx = (Math.random() - 0.5) * 2.5;
+          }
+        } else {
+          b.vy += H * 0.00055;
+          b.vx = b.vx * 0.92 + (b.tx - b.x) * 0.018;
+          b.x += b.vx; b.y += b.vy;
+          for (const p of pins) {
+            const dxp = b.x - p.x, dyp = b.y - p.y, dist = Math.hypot(dxp, dyp);
+            if (dist < p.r + 5) {
+              const nx = dxp / (dist || 1), ny = dyp / (dist || 1);
+              b.x = p.x + nx * (p.r + 5.5); b.y = p.y + ny * (p.r + 5.5);
+              b.vx = nx * 2.4 + (Math.random() - 0.5) * 1.5;
+              b.vy = Math.max(1.2, ny * 2.0);
+              if (Math.random() < 0.3) sePin();
+            }
+          }
+          if (!b.isR && b.wh && Math.abs(b.x - hx) < 18 && b.y >= hy - 8) { hesoFlash = 14; triggerEntry(); flyBalls.splice(i, 1); continue; }
+          if (b.isR && b.wh && Math.abs(b.x - dx) < 18 && b.y >= dy - 8) { denchuFlash = 14; triggerEntry(); flyBalls.splice(i, 1); continue; }
+          if (b.y > H + 10 || b.age > 180) { flyBalls.splice(i, 1); continue; }
+        }
+        const g = ctx.createRadialGradient(b.x - 1.5, b.y - 1.5, 1, b.x, b.y, 5.5);
+        g.addColorStop(0, '#fff'); g.addColorStop(0.55, '#cbd5e1'); g.addColorStop(1, '#475569');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    requestAnimationFrame(stepBoard);
+  }
+  requestAnimationFrame(stepBoard);
+
+  const resetModeBLamp = () => modeBLamp.className = '';
+  function setTelop(m, s = '', c = '') { elTelopMain.className = c; elTelopMain.textContent = m; elTelopSub.textContent = s; }
+  function updateComboBadge(n) {
+    if (n >= 2) { elCombo.style.display = 'inline-block'; elCombo.textContent = `🔥 4大注目演出 ×${n}複合！`; }
+    else elCombo.style.display = 'none';
+  }
+
+  function updateUI() {
+    elTotal.textContent = state.totalSpins;
+    elCurr.textContent = state.currentSpins;
+    elHits.textContent = state.hits;
+    elBalls.textContent = (state.balls > 0 ? '+' : '') + state.balls;
+    elBalls.style.color = state.balls >= 0 ? '#fbbf24' : '#f87171';
+    for (let i = 0; i < 4; i++) {
+      const d = $(`res-${i}`);
+      d.className = 'res-dot'; d.textContent = '';
+      if (state.reserves[i]) {
+        const r = state.reserves[i];
+        d.classList.add(`res-${r.color}`);
+        if (r.icon) d.textContent = r.icon;
+      }
+    }
+    elLcd.classList.remove('rush-bg', 'rush-stealth', 'ud-bg');
+    if (state.mode === 'NORMAL') {
+      elBadge.textContent = '通常時 (左打ち)'; elSt.textContent = '';
+      normalCustomBar.style.display = 'flex'; rushCustomBar.style.display = 'none';
+      shootBtn.classList.remove('rush-shoot');
+      if (!state.autoShoot) shootBtn.textContent = '玉を打つ (左打ち)';
+    } else {
+      const rm = $('rush-mode-select').value;
+      elLcd.classList.add(rm === 'stealth' ? 'rush-stealth' : 'rush-bg');
+      elBadge.textContent = `LT RUSH [${{ battle: 'バトル', iwakan: '違和感', stealth: 'ひっそり' }[rm]}]`;
+      elSt.textContent = `残り ${state.stRemain} 回転`;
+      normalCustomBar.style.display = 'none'; rushCustomBar.style.display = 'flex';
+      shootBtn.classList.add('rush-shoot');
+      if (!state.autoShoot) shootBtn.textContent = '玉を打つ (右打ち)';
+    }
+  }
+  $('rush-mode-select').addEventListener('change', updateUI);
+
+  const flashMachine = (c, m = 900) => { elMachine.classList.add(c); setTimeout(() => elMachine.classList.remove(c), m); };
+  function rollSecretLampColor(b) {
+    const r = Math.random();
+    return b ? (r < 0.04 ? 'rainbow' : r < 0.52 ? 'red' : r < 0.90 ? 'green' : 'blue')
+             : (r < 0.00004 ? 'rainbow' : r < 0.12 ? 'red' : r < 0.50 ? 'green' : 'blue');
+  }
+
+  async function offerSecretButton(ms = 3000) {
+    resetModeBLamp(); state.secretActive = true; state.secretUsed = false;
+    secretBtn.style.display = 'inline-block';
+    await wait(ms);
+    state.secretActive = false; secretBtn.style.display = 'none';
+  }
+
+  secretBtn.addEventListener('click', () => {
+    initAudio();
+    if (!state.secretActive || state.secretUsed) return;
+    state.secretUsed = true; secretBtn.style.display = 'none';
+    const lc = rollSecretLampColor(state.mode === 'RUSH_B');
+    resetModeBLamp(); modeBLamp.classList.add(`lamp-${lc}`);
+    seSecret(lc); triggerVibe([80]);
+  });
+
+  function drawLot() {
+    const r = Math.random();
+    if (state.mode === 'NORMAL') {
+      if (r < 1 / 259.7) {
+        const s = Math.random();
+        return s < 0.001 ? { win: true, type: 'PREMIUM', balls: 1500, rush: true }
+             : s < 0.45 ? { win: true, type: 'ZUGARA', balls: 600, rush: true }
+             : s < 0.5 ? { win: true, type: 'CHINANAGO', balls: 310, rush: true }
+             : s < 0.8 ? { win: true, type: 'ZUGARA', balls: 600, rush: false }
+             : { win: true, type: 'CHINANAGO', balls: 310, rush: false };
+      }
+      return { win: false };
+    }
+    return r < 1 / 97.1 ? { win: true, type: 'RUSH_HIT' } : { win: false };
+  }
+
+  function decideReserveAppearance(l, sb, c) {
+    if (sb) {
+      if (c === 'kurumi' || c === 'pair') return { color: 'special', icon: '★' };
+      if (c === 'takina') return { color: 'red', icon: '' };
+      if (l.win && Math.random() < 0.4) return { color: 'gold', icon: '' };
+      return { color: Math.random() < 0.6 ? 'red' : 'green', icon: '' };
+    }
+    if (l.win) {
+      const p = Math.random();
+      return l.rush && p < 0.18 ? { color: 'special', icon: '🍨' }
+           : p < 0.45 ? { color: 'gold', icon: '' }
+           : p < 0.75 ? { color: 'red', icon: '' }
+           : { color: 'green', icon: '' };
+    }
+    const p = Math.random();
+    return p < 0.003 ? { color: 'gold', icon: '' }
+         : p < 0.025 ? { color: 'red', icon: '' }
+         : p < 0.09 ? { color: 'green', icon: '' }
+         : { color: 'normal', icon: '' };
+  }
+
+  function fireSakibareEffect(ct) {
+    seSakibare(ct); triggerVibe([150, 50, 250]);
+    flashMachine({ chisato: 'flash-red', takina: 'flash-blue', kurumi: 'flash-rainbow', mizuki: 'flash-blue', majima: 'flash-red', pair: 'flash-rainbow' }[ct] || 'flash-red', 1100);
+    setTelop(`⚡ ${{ chisato: '千束', takina: 'たきな (LT濃厚!)', kurumi: 'クルミ (LT濃厚!)', mizuki: 'ミズキ', majima: '真島', pair: '千束＆たきな (大当り濃厚!)' }[ct]} 先バレ発生！ ⚡`, '当該変動の展開に注目！', 'cu-gold');
+  }
+
+  function triggerTestSakibare() {
+    initAudio();
+    if (state.mode !== 'NORMAL') { state.mode = 'NORMAL'; state.stRemain = 0; state.reserves = []; resetModeBLamp(); }
+    if (state.reserves.length >= 4) return;
+    let c = $('sakibare-select').value;
+    if (c === 'off') { c = 'chisato'; $('sakibare-select').value = 'chisato'; }
+    const isW = Math.random() < { chisato: 0.4, takina: 0.25, kurumi: 0.99, mizuki: 0.15, majima: 0.4, pair: 1 }[c];
+    const lot = isW ? { win: true, type: 'ZUGARA', balls: 600, rush: (c === 'kurumi' || c === 'takina') ? true : Math.random() < 0.5 } : { win: false };
+    fireSakibareEffect(c);
+    const a = decideReserveAppearance(lot, true, c);
+    state.reserves.push({ lot, color: a.color, icon: a.icon, sakibare: true });
+    updateUI(); processNextSpin();
+  }
+
+  async function triggerTestUd() {
+    initAudio();
+    if (state.isSpinning) return;
+    state.isSpinning = true; state.reserves = [];
+    if (state.mode === 'NORMAL') { state.ltTotalBalls = 0; state.ltRenCount = 0; state.ltMaxUdBalls = 0; }
+    state.hits++; state.ltRenCount++; state.currentSpins = 0;
+    setReels(7, 7, 7);
+    await runUltimateDrive('');
+    state.mode = 'RUSH_A'; state.stRemain = 132; state.reserves = [];
+    updateUI();
+    await offerSecretButton(3000);
+    state.isSpinning = false; updateUI();
+  }
+
+  function triggerEntry() {
+    if (state.reserves.length >= 4) return;
+    seHeso();
+    const lot = drawLot();
+    if (state.mode === 'NORMAL') {
+      const c = $('sakibare-select').value;
+      let sb = false;
+      if (c !== 'off') {
+        const cfg = {
+          chisato: { win: 0.95, lose: 0.0055, lt: false },
+          takina: { win: 0.51, lose: 0.0059, lt: true },
+          kurumi: { win: 0.45, lose: 0.00002, lt: true },
+          mizuki: { win: 0.96, lose: 0.021, lt: false },
+          majima: { win: 0.95, lose: 0.0055, lt: false },
+          pair: { win: 0.91, lose: 0, lt: false }
+        }[c];
+        const ew = lot.win && lot.type !== 'CHINANAGO' && (!cfg.lt || lot.rush);
+        if ((ew && Math.random() < cfg.win) || (!lot.win && Math.random() < cfg.lose)) { sb = true; fireSakibareEffect(c); }
+      }
+      const a = decideReserveAppearance(lot, sb, c);
+      state.reserves.push({ lot, color: a.color, icon: a.icon, sakibare: sb });
+    } else {
+      const rc = $('rush-custom-select').value;
+      let rs = false;
+      if (lot.win && rc !== 'off' && Math.random() < (rc === 'chisato' ? 0.9 : 0.5)) {
+        rs = true; seSakibare(rc); triggerVibe([180, 60, 300]);
+        flashMachine(rc === 'chisato' ? 'flash-red' : 'flash-blue', 1000);
+        setTelop(rc === 'chisato' ? '💖 千束ボイス「大当たりだよ！」 💖' : '💙 たきなボイス「外しません！」 💙', '入賞時先バレ大当り濃厚！！', 'cu-gold');
+      }
+      state.reserves.push({ lot, color: rs ? 'special' : (lot.win && Math.random() < 0.35 ? 'red' : 'normal'), icon: rs ? '!' : '', sakibare: rs });
+    }
+    updateUI(); processNextSpin();
+  }
+
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function waitForPush(h, bs = '') {
+    return new Promise(r => {
+      pushHint.textContent = h; pushBtn.className = bs; pushOverlay.style.display = 'flex';
+      state.pushResolver = () => { pushOverlay.style.display = 'none'; pushBtn.className = ''; state.pushResolver = null; r(); };
+    });
+  }
+  pushBtn.addEventListener('click', () => { initAudio(); triggerVibe([80]); if (state.pushResolver) state.pushResolver(); });
+
+  function waitForUdModeSelection() {
+    return new Promise(r => {
+      udBigNum.textContent = 'SELECT'; udBigNum.style.fontSize = '42px'; udBigNum.style.color = '#fbbf24';
+      udMsg.textContent = '上乗せ演出モードを選択せよ！'; udModePicker.style.display = 'grid';
+      const h = e => {
+        const b = e.target.closest('.ud-mode-btn');
+        if (!b) return;
+        initAudio(); const s = b.dataset.ud;
+        udModePicker.removeEventListener('click', h); udModePicker.style.display = 'none'; r(s);
+      };
+      udModePicker.addEventListener('click', h);
+    });
+  }
+
+  async function runUltimateDrive(iw) {
+    let tu = 6000; state.balls += 6000; state.ltTotalBalls += 6000;
+    triggerVibe([250, 80, 250, 80, 500]); flashMachine('flash-rainbow', 2000);
+    setTelop('⚡ ULTIMATE DRIVE 突入！ (+6,000個) ⚡', `3,000個上乗せが50%でループ！！${iw}`, 'cu-gold');
+    updateUI(); udTotalDisp.textContent = `+${tu.toLocaleString()}個`;
+    udOverlay.classList.remove('ud-freeze-dark'); udOverlay.style.display = 'flex';
+    const um = await waitForUdModeSelection();
+
+    while (true) {
+      const add = Math.random() < 0.5;
+      udBigNum.style.fontSize = '74px';
+      if (um === 'count') {
+        const cc = add && Math.random() < 0.65;
+        for (let c = 3; c >= 1; c--) {
+          udBigNum.textContent = c; udBigNum.style.color = (cc && c <= 2) ? '#ff3b5c' : '#fff';
+          udMsg.textContent = (cc && c === 1) ? '🔥 赤文字変化！期待度急上昇！ 🔥' : 'カウントゼロでボタンを叩け！';
+          seCountTick(); await wait(550);
+        }
+        udBigNum.textContent = '0';
+        await waitForPush('上乗せジャッジ！PUSH！', add && Math.random() < 0.35 ? 'rainbow-push' : '');
+      } else if (um === 'freeze') {
+        udBigNum.textContent = '・・・'; udBigNum.style.color = '#94a3b8';
+        udMsg.textContent = '画面暗転・フリーズ発生で上乗せ濃厚...';
+        await wait(900);
+        if (add) {
+          udOverlay.classList.add('ud-freeze-dark'); udBigNum.textContent = 'FREEZE'; udBigNum.style.fontSize = '46px';
+          udBigNum.style.color = '#38bdf8'; udMsg.textContent = '⏸️ TIME STOP!! 時間停止フリーズ発生！ ⏸️';
+          seFreezeBoom(); triggerVibe([300, 100, 400]); await wait(1100);
+          udOverlay.classList.remove('ud-freeze-dark');
+        } else await wait(650);
+      } else if (um === 'ichigeki') {
+        udBigNum.textContent = '一撃'; udBigNum.style.fontSize = '56px'; udBigNum.style.color = '#ff3b5c';
+        udMsg.textContent = '一撃ボタンに魂を込めろ！'; await wait(500);
+        await waitForPush('一撃上乗せジャッジ！PUSH！', add && Math.random() < 0.45 ? 'rainbow-push' : '');
+      } else {
+        udBigNum.textContent = '真島'; udBigNum.style.fontSize = '56px'; udBigNum.style.color = '#fbbf24';
+        udMsg.textContent = '「まだまだ楽しませろよォ！！」'; await wait(450);
+        if (add && Math.random() < 0.55) { udBigNum.textContent = '⚡斬⚡'; udMsg.textContent = '🔥 真島・開幕即告知！！ 🔥'; }
+        else await waitForPush('真島をねじ伏せろ！PUSH！', add && Math.random() < 0.35 ? 'rainbow-push' : '');
+      }
+
+      if (add) {
+        seWin(); triggerVibe([200, 60, 300]); flashMachine('flash-gold', 1100);
+        tu += 3000; state.balls += 3000; state.ltTotalBalls += 3000;
+        udTotalDisp.textContent = `+${tu.toLocaleString()}個`;
+        udBigNum.textContent = '+3,000'; udBigNum.style.fontSize = '54px'; udBigNum.style.color = '#fbbf24';
+        udMsg.textContent = '🚀 上乗せ成功！！次セットへ継続！ 🚀';
+        updateUI(); await wait(1300);
+      } else {
+        udBigNum.textContent = 'END'; udBigNum.style.fontSize = '54px'; udBigNum.style.color = '#94a3b8';
+        udMsg.textContent = `上乗せ終了！UD獲得：+${tu.toLocaleString()}個`;
+        await wait(1400); break;
+      }
+    }
+    udOverlay.style.display = 'none';
+    if (tu > state.ltMaxUdBalls) state.ltMaxUdBalls = tu;
+    elTelopSub.textContent = `ULTIMATE DRIVE 終了！総獲得 +${tu.toLocaleString()}個`;
+  }
+
+  const setReels = (a, b, c) => [a, b, c].forEach((n, i) => {
+    const e = reels[i]; e.textContent = n;
+    e.className = 'reel ' + (n === 'S' ? 'num-special' : (n % 2 === 1 ? 'num-odd' : 'num-even'));
+  });
+
+  function checkReserveUpgrade(cu) {
+    if (cu.color === 'normal' || cu.color === 'green') {
+      if (cu.lot.win && Math.random() < 0.55) {
+        seResUp(); cu.color = cu.lot.rush && Math.random() < 0.3 ? 'gold' : 'red';
+        elTelopSub.textContent = `✨ 保留が【${cu.color === 'gold' ? '金' : '赤'}保留】に変化！ ✨`;
+      } else if (!cu.lot.win && cu.color === 'normal' && Math.random() < 0.04) {
+        seResUp(); cu.color = 'green';
+        elTelopSub.textContent = '✨ 保留が【緑保留】に変化！ ✨';
+      }
+    }
+  }
+
+  async function showLtResultScreen() {
+    $('res-ren').textContent = state.ltRenCount;
+    $('res-total-balls').textContent = `${state.ltTotalBalls.toLocaleString()}個`;
+    $('res-max-ud').textContent = state.ltMaxUdBalls > 0 ? `+${state.ltMaxUdBalls.toLocaleString()}個` : '突入なし';
+    resultOverlay.style.display = 'flex';
+    await wait(5000);
+    resultOverlay.style.display = 'none';
+    resetModeBLamp();
+  }
+
+  function planSpScenario(lot, sb, color) {
+    let kc = 0;
+    if (sb) kc++;
+    if (color === 'gold' || color === 'special') kc++;
+    const im = lot.win ? Math.random() < (kc >= 1 ? 0.55 : 0.45) : sb ? Math.random() < 0.65 : Math.random() < 0.15;
+    if (im) kc++;
+
+    let tt = 'white';
+    const rT = Math.random();
+    if (lot.win) tt = rT < 0.15 ? 'lyco' : rT < 0.48 ? 'gold' : rT < 0.85 ? 'red' : 'white';
+    else if (sb) tt = rT < 0.02 ? 'gold' : rT < 0.68 ? 'red' : 'white';
+    else tt = rT < 0.01 ? 'gold' : rT < 0.28 ? 'red' : 'white';
+
+    let ct = 'blue';
+    const rC = Math.random();
+    if (lot.win) ct = rC < 0.16 ? 'lyco' : rC < 0.55 ? 'gold' : rC < 0.88 ? 'red' : 'green';
+    else if (sb) ct = rC < 0.02 ? 'gold' : rC < 0.62 ? 'red' : rC < 0.88 ? 'green' : 'blue';
+    else ct = rC < 0.01 ? 'gold' : rC < 0.22 ? 'red' : rC < 0.55 ? 'green' : 'blue';
+
+    if (['gold', 'lyco'].includes(tt) || ['gold', 'lyco'].includes(ct)) kc++;
+
+    let bs = '';
+    if (lot.win) {
+      const rB = Math.random();
+      bs = rB < 0.15 ? 'rainbow-push' : rB < 0.45 ? 'gold-push' : '';
+    }
+    return { im, tt, ct, bs, kc };
+  }
+
+  async function processNextSpin() {
+    if (state.isSpinning || state.reserves.length === 0) return;
+    state.isSpinning = true; elCutin.style.display = 'none'; updateComboBadge(0);
+    const cu = state.reserves.shift();
+    state.totalSpins++; state.currentSpins++;
+    if (state.mode !== 'NORMAL') state.stRemain--;
+    if (state.mode === 'NORMAL') checkReserveUpgrade(cu);
+    updateUI();
+
+    const { lot, sakibare, color } = cu;
+    const hc = ['red', 'gold', 'special'].includes(color);
+    const ir = lot.win || sakibare || hc || Math.random() < 0.08;
+    const st = setInterval(() => { const rd = () => Math.floor(Math.random() * 8) + 1; setReels(rd(), rd(), rd()); }, 80);
+
+    if (state.mode === 'NORMAL') {
+      setTelop(
+        color === 'special' ? '🍨 リコリス / パフェ保留 出現中！ 🍨' :
+        color === 'gold' ? '👑 金保留 出現中！激アツ！ 👑' :
+        color === 'red' ? '🔥 赤保留 出現中！大チャンス！ 🔥' :
+        sakibare ? '🔥 先バレ当該変動！ 🔥' : '変動中...',
+        '',
+        color === 'special' ? 'cu-lyco' : color === 'gold' ? 'cu-gold' : (color === 'red' || sakibare) ? 'cu-red' : 'cu-white'
+      );
+      await wait(ir ? 1800 : 1300);
+
+      if (!ir) {
+        clearInterval(st);
+        const a = Math.floor(Math.random() * 8) + 1, b = (a % 8) + 1, c = Math.floor(Math.random() * 8) + 1;
+        setReels(a, b, c); await wait(420);
+      } else {
+        clearInterval(st);
+        const rn = lot.win && lot.type === 'PREMIUM' ? 'S' : (lot.rush ? 7 : 4);
+        setReels(rn, '?', rn);
+        setTelop('リーチ発生！', 'SPリーチ発展に期待！', 'cu-white');
+        playTone(660, 'sine', 0.2, 0.15); await wait(950);
+
+        if (lot.win || sakibare || hc || Math.random() < 0.35) {
+          const sc = planSpScenario(lot, sakibare, color);
+          updateComboBadge(sc.kc);
+          if (sc.tt !== 'white') seCu();
+          setTelop(
+            sc.im ? '⚔️ 真島最終決戦SPリーチ ⚔️' : '🔫 ミッションSPリーチ',
+            `${{ white: '[白タイトル]', red: '[🔥赤タイトル]', gold: '[👑金タイトル]', lyco: '[🌈リコリコ柄タイトル]' }[sc.tt]} チャンスアップに注目！`,
+            `cu-${sc.tt}`
+          );
+          await wait(1150);
+
+          const ci = {
+            blue: { c: 'ci-blue', t: '【青カットイン】千束「いくよ、たきな！」' },
+            green: { c: 'ci-green', t: '【緑カットイン】たきな「援護します！」' },
+            red: { c: 'ci-red', t: '【🔥赤カットイン】千束＆たきな「二人なら負けない！」' },
+            gold: { c: 'ci-gold', t: '【👑金カットイン】覚醒リコリス「これが私たちの答えだ！」' },
+            lyco: { c: 'ci-lyco', t: '【🌈リコリコ柄カットイン】激熱！勝利目前！！' }
+          }[sc.ct];
+          elCutin.className = ci.c; elCutin.textContent = ci.t; elCutin.style.display = 'block';
+          if (['red', 'gold', 'lyco'].includes(sc.ct)) { seCu(); triggerVibe([90]); }
+          await wait(1050);
+
+          await waitForPush(
+            sc.bs === 'rainbow-push' ? '🌈 虹ボタン出現！押し込め！' :
+            sc.bs === 'gold-push' ? '👑 金ボタン出現！決着をつけろ！' : 'ボタンを押して決着をつけろ！',
+            sc.bs
+          );
+          elCutin.style.display = 'none';
+        }
+
+        if (lot.win) {
+          seWin(); triggerVibe([200, 80, 200, 80, 400]); flashMachine('flash-gold', 1600);
+          if (lot.type === 'CHINANAGO') {
+            setReels(2, 5, 6); setTelop('🐠 チンアナゴBONUS (310個) 🐠', '', 'cu-gold');
+          } else {
+            setReels(rn, rn, rn);
+            setTelop(lot.type === 'PREMIUM' ? '👑 Premium LycoReco BONUS 👑' : '🎉 Lycoris BONUS 🎉', '', 'cu-gold');
+          }
+          state.hits++; state.balls += lot.balls; state.currentSpins = 0;
+          if (lot.rush) {
+            state.ltTotalBalls = lot.balls; state.ltRenCount = 1; state.ltMaxUdBalls = 0;
+            state.mode = Math.random() < 0.3 ? 'RUSH_B' : 'RUSH_A';
+            state.stRemain = 132; state.reserves = [];
+            elTelopSub.textContent = 'SPECIAL LycoReco RUSH (LT) 突入！！\n裏ボタンでモードB示唆をチェック！';
+            updateUI(); await offerSecretButton(3000);
+          } else {
+            elTelopSub.textContent = `出玉 +${lot.balls}個 獲得！（通常時へ）`;
+            updateUI(); await wait(1800);
+          }
+        } else {
+          setReels(rn, rn === 'S' ? 3 : (rn % 8) + 1, rn);
+          setTelop(sakibare ? 'ハズレ...（王道惜敗パターン）' : 'ハズレ...', sakibare ? '赤止まり・通常ボタンではあと一歩及ばず...' : '', 'cu-white');
+          await wait(850);
+        }
+        updateComboBadge(0);
+      }
+    } else {
+      const rm = $('rush-mode-select').value;
+      setTelop(
+        rm === 'battle' ? (sakibare ? '🔥 勝利濃厚バトル発生！ 🔥' : 'バトルモード消化中') :
+        rm === 'iwakan' ? '違和感告知モード消化中' : '・・・（ひっそり告知中）・・・',
+        rm === 'battle' ? '敵を撃破して出玉を掴み取れ！' :
+        rm === 'iwakan' ? '違和感発生で大当り濃厚！' : '突然の告知発生で大当り！',
+        'cu-white'
+      );
+      await wait(lot.win ? 950 : 680);
+      clearInterval(st);
+
+      if (lot.win) {
+        seWin(); triggerVibe([150, 60, 250]); setReels(7, 7, 7);
+        state.hits++; state.ltRenCount++; state.currentSpins = 0;
+        const iw = rm === 'iwakan' ? `\n👀 ${IWAKAN_LIST[Math.floor(Math.random() * IWAKAN_LIST.length)]}` : '';
+        if (state.mode === 'RUSH_A') {
+          state.balls += 750; state.ltTotalBalls += 750;
+          setTelop('💥 RUSH BONUS (+750個) 💥', '', 'cu-gold');
+          if (Math.random() < 0.5) { state.mode = 'RUSH_B'; elTelopSub.textContent = `上位モード(モードB)へ昇格！${iw}`; }
+          else elTelopSub.textContent = `SPECIAL LycoReco RUSH 継続！${iw}`;
+          flashMachine('flash-red', 1000); updateUI(); await offerSecretButton(3000);
+        } else {
+          if (Math.random() < 0.5) {
+            state.balls += 3000; state.ltTotalBalls += 3000;
+            setTelop('🔥 3000 BONUS (+3,000個) 🔥', `SPECIAL LycoReco RUSH 継続！${iw}`, 'cu-gold');
+            state.mode = 'RUSH_A'; flashMachine('flash-gold', 1200); updateUI(); await offerSecretButton(3000);
+          } else {
+            await runUltimateDrive(iw);
+            state.mode = 'RUSH_A'; updateUI(); await offerSecretButton(3000);
+          }
+        }
+        state.stRemain = 132; state.reserves = [];
+      } else {
+        setReels(1, 3, 5); await wait(170);
+        if (state.stRemain <= 0) {
+          state.mode = 'NORMAL'; state.reserves = []; updateUI();
+          await showLtResultScreen();
+          setTelop('カフェリコリコ 営業中', '通常時へ戻りました', 'cu-white');
+        }
+      }
+    }
+    state.isSpinning = false; updateUI();
+    if (state.reserves.length > 0) processNextSpin();
+  }
+
+  function shootBall() {
+    initAudio(); seShoot();
+    if (state.mode === 'NORMAL') { state.balls -= 1; spawnPhysicalBall(false); }
+    else spawnPhysicalBall(true);
+    updateUI();
+  }
+
+  const autoBtn = $('auto-toggle');
+  let holdTimer = null;
+  shootBtn.addEventListener('pointerdown', () => { shootBall(); holdTimer = setInterval(shootBall, 320); });
+  window.addEventListener('pointerup', () => clearInterval(holdTimer));
+  setInterval(() => { if (state.autoShoot) shootBall(); }, 320);
+
+  autoBtn.addEventListener('click', () => {
+    initAudio(); state.autoShoot = !state.autoShoot;
+    autoBtn.innerHTML = state.autoShoot ? 'オート打出し<br>ON' : 'オート打出し<br>OFF';
+    shootBtn.classList.toggle('auto-on', state.autoShoot);
+    updateUI();
+  });
+
+  $('test-sakibare-btn').addEventListener('click', triggerTestSakibare);
+  $('test-ud-btn').addEventListener('click', triggerTestUd);
+  $('reset-btn').addEventListener('click', () => {
+    state.totalSpins = 0; state.currentSpins = 0; state.hits = 0; state.balls = 0;
+    state.mode = 'NORMAL'; state.stRemain = 0; state.reserves = [];
+    state.ltTotalBalls = 0; state.ltRenCount = 0; state.ltMaxUdBalls = 0;
+    flyBalls = []; elCutin.style.display = 'none'; updateComboBadge(0);
+    resetModeBLamp(); udOverlay.style.display = 'none'; resultOverlay.style.display = 'none';
+    setTelop('データをリセットしました', '', 'cu-white');
+    updateUI();
+  });
+
+  updateUI();
+})();
+</script>
+</body>
+</html>
