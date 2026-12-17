@@ -390,6 +390,7 @@
 
   const seShoot = () => playTone(520, 'triangle', 0.05, 0.035);
   const sePin = () => playTone(1850 + Math.random() * 450, 'sine', 0.022, 0.018);
+  const sePlastic = () => playTone(680, 'triangle', 0.03, 0.02);
   const seHeso = () => { playTone(880, 'sine', 0.12, 0.09); playTone(1320, 'sine', 0.15, 0.09, 0.06); };
   const seResUp = () => { playTone(740, 'sine', 0.12, 0.15); playTone(1108, 'triangle', 0.25, 0.18, 0.08); };
   const seCountTick = () => playTone(880, 'square', 0.08, 0.18);
@@ -464,58 +465,113 @@
   strokeSlider.addEventListener('input', updateStrokeLabel);
   updateStrokeLabel();
 
-  /* 完全物理演算 盤面シミュレーション（すり抜け完全防止・サブステップ反発） */
+  /* =========================================================
+     プラスチックガイド固定＆完全物理演算 盤面シミュレーション
+  ========================================================= */
   const canvas = $('board-canvas'), ctx = canvas.getContext('2d');
-  let W = 0, H = 0, pins = [], flyBalls = [], hesoFlash = 0, denchuFlash = 0, kazagurumaAngle = 0;
+  let W = 0, H = 0, pins = [], plasticWalls = [], flyBalls = [], hesoFlash = 0, denchuFlash = 0, kazagurumaAngle = 0;
+
+  // 線分（プラスチック壁）と円の最短距離・衝突反射ヘルパー
+  function collideSegment(b, x1, y1, x2, y2, bounce = 0.55) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return false;
+    let t = ((b.x - x1) * dx + (b.y - y1) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+    const cx = x1 + t * dx, cy = y1 + t * dy;
+    const distX = b.x - cx, distY = b.y - cy;
+    const distSq = distX * distX + distY * distY;
+    if (distSq < b.r * b.r) {
+      const dist = Math.sqrt(distSq) || 0.001;
+      const nx = distX / dist, ny = distY / dist;
+      b.x = cx + nx * (b.r + 0.5);
+      b.y = cy + ny * (b.r + 0.5);
+      const dot = b.vx * nx + b.vy * ny;
+      if (dot < 0) {
+        b.vx = (b.vx - (1 + bounce) * dot * nx) * 0.94;
+        b.vy = (b.vy - (1 + bounce) * dot * ny) * 0.94;
+        return true;
+      }
+    }
+    return false;
+  }
 
   function buildBoard() {
     const r = canvas.parentElement.getBoundingClientRect();
     W = canvas.width = r.width;
     H = canvas.height = r.height;
     pins = [];
-    const add = (rx, ry, gold = false, spin = false) =>
-      pins.push({ x: W * rx, y: H * ry, r: gold ? 4.2 : 3.1, gold, spin });
+    plasticWalls = [];
 
-    [0.43, 0.475, 0.525, 0.57].forEach(x => add(x, 0.08, true));
+    const addPin = (rx, ry, gold = false, spin = false) =>
+      pins.push({ x: W * rx, y: H * ry, r: gold ? 4.0 : 3.0, gold, spin });
+    const addWall = (rx1, ry1, rx2, ry2, color = 'rgba(148, 163, 184, 0.55)') =>
+      plasticWalls.push({ x1: W * rx1, y1: H * ry1, x2: W * rx2, y2: H * ry2, color });
 
+    // 【プラスチック固定パーツ群】
+    // 1. 左発射レール（内側・外側の2重プラスチック壁）
+    addWall(0.035, 0.94, 0.035, 0.25, 'rgba(251, 191, 36, 0.5)');
+    addWall(0.082, 0.94, 0.082, 0.24, 'rgba(251, 191, 36, 0.5)');
+
+    // 2. 左ブッコミ下・プラスチック誘導ガイド（外逃げ防止・ヘソ方向へ流す斜めプラ板）
+    addWall(0.082, 0.58, 0.22, 0.72, 'rgba(56, 189, 248, 0.45)');
+    addWall(0.22, 0.72, 0.39, 0.84, 'rgba(56, 189, 248, 0.45)');
+
+    // 3. 中央ステージ（プラスチック製：左右の斜め受け皿＋中央のヘソ真上落ち口）
+    addWall(0.29, 0.76, 0.455, 0.81, 'rgba(255, 59, 92, 0.5)');
+    addWall(0.71, 0.76, 0.545, 0.81, 'rgba(255, 59, 92, 0.5)');
+
+    // 4. 右打ちプラスチック誘導ガイド（右ルートから電チューへ綺麗に流す壁）
+    addWall(0.955, 0.25, 0.955, 0.72, 'rgba(251, 191, 36, 0.5)');
+    addWall(0.955, 0.72, 0.80, 0.85, 'rgba(56, 189, 248, 0.45)');
+    addWall(0.66, 0.78, 0.71, 0.85, 'rgba(56, 189, 248, 0.45)');
+
+    // 【金属釘パーツ群】
+    // 天釘 (4本)
+    [0.44, 0.48, 0.52, 0.56].forEach(x => addPin(x, 0.09, true));
+
+    // 左ブッコミ〜寄り釘
     const leftPins = [
-      [0.14, 0.21], [0.21, 0.24], [0.28, 0.27],
-      [0.12, 0.31], [0.19, 0.34], [0.26, 0.37],
-      [0.14, 0.42], [0.22, 0.45], [0.29, 0.48],
-      [0.15, 0.54], [0.23, 0.57],
-      [0.24, 0.67], [0.31, 0.71], [0.38, 0.75], [0.43, 0.79],
-      [0.18, 0.73], [0.26, 0.78], [0.34, 0.82]
+      [0.14, 0.22], [0.21, 0.25], [0.27, 0.28],
+      [0.13, 0.33], [0.20, 0.36], [0.26, 0.39],
+      [0.14, 0.45], [0.22, 0.48],
+      [0.16, 0.56], [0.24, 0.60], [0.31, 0.65]
     ];
-    leftPins.forEach(p => add(p[0], p[1]));
+    leftPins.forEach(p => addPin(p[0], p[1]));
 
-    add(0.19, 0.62, true, true);
-    add(0.455, 0.855, true);
-    add(0.545, 0.855, true);
+    // 左風車
+    addPin(0.18, 0.64, true, true);
 
+    // 命釘（ヘソ直上のハの字釘）
+    addPin(0.455, 0.855, true);
+    addPin(0.545, 0.855, true);
+
+    // 右打ち道釘
     const rightPins = [
-      [0.78, 0.22], [0.85, 0.25], [0.91, 0.29],
-      [0.76, 0.34], [0.84, 0.37], [0.90, 0.41],
-      [0.78, 0.47], [0.86, 0.50],
-      [0.80, 0.62], [0.87, 0.66], [0.77, 0.73], [0.83, 0.78], [0.70, 0.82]
+      [0.78, 0.23], [0.85, 0.26], [0.91, 0.30],
+      [0.77, 0.36], [0.84, 0.39], [0.90, 0.43],
+      [0.79, 0.50], [0.87, 0.53],
+      [0.81, 0.64], [0.88, 0.68]
     ];
-    rightPins.forEach(p => add(p[0], p[1]));
-    add(0.84, 0.56, true, true);
+    rightPins.forEach(p => addPin(p[0], p[1]));
+    addPin(0.84, 0.58, true, true);
   }
   window.addEventListener('resize', buildBoard);
   setTimeout(buildBoard, 50);
 
   function spawnPhysicalBall() {
     if (!W) buildBoard();
-    const power = Number(strokeSlider.value) / 100;
-    const speed = H * (0.025 + power * 0.016);
-    const angle = -Math.PI * 0.485;
+    const power = Number(strokeSlider.value) / 100; // 0.15 〜 1.00
+    // プラスチック発射レール内を垂直に打ち上がる初速
+    const vy = -H * (0.022 + power * 0.017);
     flyBalls.push({
-      x: W * 0.055,
-      y: H * 0.89,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      r: 5.5,
+      x: W * 0.058,
+      y: H * 0.90,
+      vx: 0,
+      vy,
+      r: 5.2,
       inRail: true,
+      passedTop: false,
       power,
       age: 0
     });
@@ -526,19 +582,31 @@
       ctx.clearRect(0, 0, W, H);
       kazagurumaAngle += 0.06;
 
-      const cx = W * 0.5, cy = H * 0.46, railR = Math.min(W, H) * 0.465;
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
-      ctx.lineWidth = 3.5;
+      // 上部プラスチック外周アーチレール描画
+      const cx = W * 0.5, cy = H * 0.25, railR = W * 0.465;
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(cx, cy, railR, Math.PI * 0.85, Math.PI * 2.15);
+      ctx.arc(cx, cy, railR, Math.PI, Math.PI * 2);
       ctx.stroke();
 
+      // 内側プラスチックアーチ（返しゴム前まで）
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(W * 0.055, H * 0.92);
-      ctx.lineTo(W * 0.055, H * 0.35);
+      ctx.arc(cx, cy, railR - 14, Math.PI, Math.PI * 1.32);
       ctx.stroke();
 
-      const hx = W * 0.5, hy = H * 0.90;
+      // プラスチック固定壁の描画
+      for (const w of plasticWalls) {
+        ctx.strokeStyle = w.color;
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(w.x1, w.y1); ctx.lineTo(w.x2, w.y2); ctx.stroke();
+      }
+
+      // ヘソ（中央始動口）
+      const hx = W * 0.5, hy = H * 0.905;
       ctx.fillStyle = hesoFlash > 0 ? '#ff3b5c' : '#1e293b';
       ctx.strokeStyle = hesoFlash > 0 ? '#fff' : '#fbbf24';
       ctx.lineWidth = 2;
@@ -546,13 +614,15 @@
       ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('START', hx, hy + 3);
       if (hesoFlash > 0) hesoFlash--;
 
-      const dx = W * 0.75, dy = H * 0.875;
+      // 右打ち電チュー
+      const dx = W * 0.75, dy = H * 0.88;
       ctx.fillStyle = denchuFlash > 0 ? '#3b82f6' : '#1e293b';
       ctx.strokeStyle = denchuFlash > 0 ? '#fff' : '#38bdf8';
       ctx.beginPath(); ctx.roundRect(dx - 16, dy - 7, 32, 14, 4); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 8px sans-serif'; ctx.fillText('RUSH', dx, dy + 3);
       if (denchuFlash > 0) denchuFlash--;
 
+      // 釘・風車の描画
       for (const p of pins) {
         if (p.spin) {
           ctx.save();
@@ -570,8 +640,9 @@
         ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1; ctx.stroke();
       }
 
-      const subSteps = 4;
-      const gravity = (H * 0.00048) / subSteps;
+      // 5サブステップ物理演算（プラスチック壁＋金属釘の完全衝突）
+      const subSteps = 5;
+      const gravity = (H * 0.00046) / subSteps;
 
       for (let i = flyBalls.length - 1; i >= 0; i--) {
         const b = flyBalls[i];
@@ -580,36 +651,68 @@
 
         for (let s = 0; s < subSteps; s++) {
           if (b.inRail) {
+            // 直線プラスチックレール上昇区間
             if (b.y > cy) {
-              b.x = W * 0.055;
+              b.x = W * 0.058;
               b.y += b.vy / subSteps;
-              b.vy += gravity * 0.45;
-              if (b.vy >= 0) b.inRail = false;
+              b.vy += gravity * 0.4;
+              if (b.vy >= 0) { b.inRail = false; b.vx = 0.8; }
             } else {
+              // 上部アーチプラスチックレール滑走区間
               const ang = Math.atan2(b.y - cy, b.x - cx);
-              const tangSpeed = Math.hypot(b.vx, b.vy);
-              const nextAng = ang + (tangSpeed / railR) / subSteps;
+              const speed = Math.hypot(b.vx, b.vy);
+              const nextAng = ang + (speed / railR) / subSteps;
               b.x = cx + Math.cos(nextAng) * (railR - b.r);
               b.y = cy + Math.sin(nextAng) * (railR - b.r);
-              b.vx = -Math.sin(nextAng) * tangSpeed;
-              b.vy = Math.cos(nextAng) * tangSpeed + gravity;
+              b.vx = -Math.sin(nextAng) * speed;
+              b.vy = Math.cos(nextAng) * speed + gravity * 0.5;
 
-              const releaseAng = -Math.PI * (0.82 - b.power * 0.68);
-              if (nextAng >= releaseAng) {
+              // ストローク強さに応じたプラスチックレール離脱角度
+              const exitAng = Math.PI * (1.28 + b.power * 0.68);
+              if (nextAng >= exitAng) {
                 b.inRail = false;
-                b.vx *= 0.55;
-                b.vy = Math.max(1.0, b.vy * 0.45);
+                b.passedTop = true;
+                b.vx *= 0.48;
+                b.vy = Math.max(0.8, b.vy * 0.42);
               }
             }
           } else {
+            // 盤面内での自由落下＋物理反発
             b.vy += gravity;
-            b.vx *= 0.996;
+            b.vx *= 0.995;
             b.x += b.vx / subSteps;
             b.y += b.vy / subSteps;
 
-            if (b.x < b.r + 6) { b.x = b.r + 6; b.vx = Math.abs(b.vx) * 0.65; }
-            if (b.x > W - b.r - 6) { b.x = W - b.r - 6; b.vx = -Math.abs(b.vx) * 0.65; }
+            // 外周プラスチック天井・左右枠での跳ね返り（盤面外への飛び出し完全防止）
+            const distFromCenter = Math.hypot(b.x - cx, b.y - cy);
+            if (b.y < cy && distFromCenter > railR - b.r) {
+              const nx = (cx - b.x) / distFromCenter;
+              const ny = (cy - b.y) / distFromCenter;
+              b.x = cx - nx * (railR - b.r - 0.5);
+              b.y = cy - ny * (railR - b.r - 0.5);
+              const dot = b.vx * nx + b.vy * ny;
+              if (dot < 0) {
+                b.vx = (b.vx - 1.5 * dot * nx) * 0.85;
+                b.vy = (b.vy - 1.5 * dot * ny) * 0.85;
+              }
+            }
+            if (b.x < W * 0.095 + b.r && b.passedTop) {
+              b.x = W * 0.095 + b.r;
+              b.vx = Math.abs(b.vx) * 0.6;
+            }
+            if (b.x > W * 0.945 - b.r) {
+              b.x = W * 0.945 - b.r;
+              b.vx = -Math.abs(b.vx) * 0.6;
+            }
 
+            // すべてのプラスチック固定壁との衝突判定
+            for (const w of plasticWalls) {
+              if (collideSegment(b, w.x1, w.y1, w.x2, w.y2, 0.52)) {
+                if (s === 0 && Math.random() < 0.25) sePlastic();
+              }
+            }
+
+            // すべての金属釘との衝突反発
             for (const p of pins) {
               const dxp = b.x - p.x;
               const dyp = b.y - p.y;
@@ -626,20 +729,22 @@
 
                 const dot = b.vx * nx + b.vy * ny;
                 if (dot < 0) {
-                  const bounce = 0.62;
-                  b.vx = (b.vx - (1 + bounce) * dot * nx) + (Math.random() - 0.5) * 0.65 + (p.spin ? 0.55 : 0);
-                  b.vy = (b.vy - (1 + bounce) * dot * ny) * 0.88;
+                  const bounce = 0.58;
+                  b.vx = (b.vx - (1 + bounce) * dot * nx) + (Math.random() - 0.5) * 0.55 + (p.spin ? 0.5 : 0);
+                  b.vy = (b.vy - (1 + bounce) * dot * ny) * 0.86;
                   if (s === 0 && Math.random() < 0.45) sePin();
                 }
               }
             }
 
+            // 中央ヘソ入賞判定
             if (Math.abs(b.x - hx) < 17 && Math.abs(b.y - hy) < 10) {
               hesoFlash = 14;
               triggerEntry();
               absorbed = true;
               break;
             }
+            // 右打ち電チュー入賞判定
             if (Math.abs(b.x - dx) < 18 && Math.abs(b.y - dy) < 10) {
               denchuFlash = 14;
               triggerEntry();
@@ -649,11 +754,12 @@
           }
         }
 
-        if (absorbed || b.y > H + 12 || b.age > 320) {
+        if (absorbed || b.y > H + 12 || b.age > 340) {
           flyBalls.splice(i, 1);
           continue;
         }
 
+        // 銀玉描画
         const g = ctx.createRadialGradient(b.x - 1.5, b.y - 1.5, 1, b.x, b.y, b.r);
         g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#cbd5e1'); g.addColorStop(1, '#475569');
         ctx.fillStyle = g;
@@ -664,6 +770,9 @@
   }
   requestAnimationFrame(stepBoard);
 
+  /* =========================================================
+     演出・抽選ロジック
+  ========================================================= */
   const resetModeBLamp = () => modeBLamp.className = '';
   function setTelop(m, s = '', c = '') { elTelopMain.className = c; elTelopMain.textContent = m; elTelopSub.textContent = s; }
   function updateComboBadge(n) {
