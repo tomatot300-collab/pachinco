@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>eLYCORIS SIMULATOR - パチンコシミュレーター</title>
+<style>
+  :root {
+    --chisato: #ff3b5c;
+    --takina: #3b82f6;
+    --gold: #fbbf24;
+    --bg: #0f111a;
+    --panel: #1a1d2d;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0; background: #000; color: #fff;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+    display: flex; justify-content: center; align-items: center; min-height: 100dvh;
+    overflow: hidden;
+  }
+  #machine {
+    width: 100%; max-width: 430px; height: 100dvh; max-height: 850px;
+    background: linear-gradient(180deg, #1e1b2e 0%, #0d0f17 100%);
+    border: 2px solid #333; display: flex; flex-direction: column; position: relative;
+  }
+  /* 上部ランプ・情報バー */
+  #top-lamp {
+    height: 28px; background: #111; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px; font-size: 11px; border-bottom: 1px solid #333; transition: background 0.1s;
+  }
+  .flash-red { background: var(--chisato) !important; box-shadow: 0 0 25px var(--chisato); }
+  .flash-blue { background: var(--takina) !important; box-shadow: 0 0 25px var(--takina); }
+  .flash-gold { background: var(--gold) !important; color: #000 !important; box-shadow: 0 0 30px var(--gold); }
+  .flash-rainbow {
+    background: linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #33cc33, #3399ff, #cc33ff) !important;
+    box-shadow: 0 0 30px #fff;
+  }
+
+  /* データカウンター */
+  #counter {
+    display: grid; grid-template-columns: repeat(4, 1fr); background: #08090f;
+    padding: 6px 4px; text-align: center; border-bottom: 1px solid #2a2e42;
+  }
+  .cnt-box span { display: block; font-size: 10px; color: #8892b0; }
+  .cnt-box strong { font-size: 15px; color: #38bdf8; font-family: monospace; }
+  #ball-count { color: #fbbf24 !important; }
+
+  /* 液晶画面エリア */
+  #lcd {
+    flex: 1; position: relative; margin: 8px; border-radius: 12px;
+    background: radial-gradient(circle at center, #252942 0%, #10121c 100%);
+    border: 3px solid #3f4668; overflow: hidden; display: flex; flex-direction: column;
+    justify-content: space-between; padding: 10px;
+  }
+  #lcd.rush-bg {
+    background: radial-gradient(circle at center, #4c1125 0%, #160812 100%);
+    border-color: var(--chisato);
+  }
+  #lcd.ud-bg {
+    background: radial-gradient(circle at center, #5c4308 0%, #1a1203 100%);
+    border-color: var(--gold);
+  }
+
+  /* 状態バッジ */
+  #state-bar { display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+  #mode-badge {
+    background: rgba(0,0,0,0.6); padding: 3px 8px; border-radius: 4px;
+    font-size: 11px; font-weight: bold; border: 1px solid #555;
+  }
+  #st-remain { font-size: 13px; font-weight: bold; color: var(--gold); }
+
+  /* 演出カットイン・テロップ */
+  #telop {
+    text-align: center; min-height: 44px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; z-index: 2;
+  }
+  #telop-main { font-size: 16px; font-weight: 900; text-shadow: 0 2px 6px #000; letter-spacing: 0.5px; }
+  #telop-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+
+  /* メインデジタル図柄 */
+  #reels {
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+    margin: 5px 0; z-index: 2;
+  }
+  .reel {
+    width: 82px; height: 104px; background: rgba(10, 12, 20, 0.85);
+    border: 2px solid #475569; border-radius: 10px;
+    display: flex; justify-content: center; align-items: center;
+    font-size: 52px; font-weight: 900; text-shadow: 0 0 12px rgba(255,255,255,0.4);
+  }
+  .num-odd { color: var(--chisato); text-shadow: 0 0 15px rgba(255,59,92,0.7); }
+  .num-even { color: var(--takina); text-shadow: 0 0 15px rgba(59,130,246,0.7); }
+  .num-special { color: var(--gold); text-shadow: 0 0 18px rgba(251,191,36,0.9); }
+
+  /* 保留エリア */
+  #heso-area { display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 2; }
+  #reserves { display: flex; gap: 8px; height: 22px; align-items: center; }
+  .res-dot {
+    width: 18px; height: 18px; border-radius: 50%; background: #334155;
+    border: 2px solid #64748b; transition: transform 0.2s;
+  }
+  .res-normal { background: #e2e8f0; box-shadow: 0 0 6px #fff; }
+  .res-blue { background: #3b82f6; box-shadow: 0 0 10px #3b82f6; }
+  .res-red { background: #ff3b5c; box-shadow: 0 0 12px #ff3b5c; transform: scale(1.15); }
+  .res-gold { background: #fbbf24; box-shadow: 0 0 14px #fbbf24; transform: scale(1.2); }
+
+  /* PUSHボタンオーバーレイ */
+  #push-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.72);
+    display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 10;
+  }
+  #push-btn {
+    width: 130px; height: 130px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff6b81, #d90429);
+    border: 4px solid #fff; color: #fff; font-size: 22px; font-weight: 900;
+    box-shadow: 0 0 30px rgba(255, 59, 92, 0.9); cursor: pointer;
+    animation: pulse 0.7s infinite alternate;
+  }
+  @keyframes pulse { from { transform: scale(0.95); } to { transform: scale(1.06); } }
+
+  /* カスタム設定バー */
+  #custom-bar {
+    background: var(--panel); padding: 8px 10px; display: flex;
+    justify-content: space-between; align-items: center; gap: 6px; border-top: 1px solid #2e344d;
+  }
+  select, button.mini-btn {
+    background: #0f172a; color: #fff; border: 1px solid #475569;
+    border-radius: 6px; padding: 6px 8px; font-size: 12px; font-weight: bold;
+  }
+
+  /* 下部ハンドル操作エリア */
+  #controls {
+    padding: 10px; background: #0b0d14; display: flex; gap: 10px; align-items: center;
+  }
+  #shoot-btn {
+    flex: 1; height: 56px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--chisato), #b91c1c);
+    color: #fff; font-size: 16px; font-weight: 900; box-shadow: 0 4px 15px rgba(255,59,92,0.4);
+  }
+  #shoot-btn.auto-on {
+    background: linear-gradient(135deg, #10b981, #047857);
+    box-shadow: 0 4px 15px rgba(16,185,129,0.4);
+  }
+  #auto-toggle {
+    width: 90px; height: 56px; border-radius: 12px; border: 1px solid #475569;
+    background: #1e293b; color: #fff; font-size: 12px; font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<div id="machine">
+  <div id="top-lamp">
+    <span>eLYCORIS SPEC (1/259.7)</span>
+    <span id="sound-status">🔇 タップで音ON</span>
+  </div>
+
+  <div id="counter">
+    <div class="cnt-box"><span>総回転</span><strong id="total-spins">0</strong></div>
+    <div class="cnt-box"><span>スタート</span><strong id="current-spins">0</strong></div>
+    <div class="cnt-box"><span>大当り</span><strong id="hit-count">0</strong></div>
+    <div class="cnt-box"><span>差玉</span><strong id="ball-count">0</strong></div>
+  </div>
+
+  <div id="lcd">
+    <div id="state-bar">
+      <div id="mode-badge">通常時 (左打ち)</div>
+      <div id="st-remain"></div>
+    </div>
+
+    <div id="telop">
+      <div id="telop-main">カフェリコリコ 営業中</div>
+      <div id="telop-sub">玉を打ち出してヘソ入賞を目指そう</div>
+    </div>
+
+    <div id="reels">
+      <div class="reel num-odd" id="r1">7</div>
+      <div class="reel num-even" id="r2">2</div>
+      <div class="reel num-odd" id="r3">7</div>
+    </div>
+
+    <div id="heso-area">
+      <div id="reserves">
+        <div class="res-dot" id="res-0"></div>
+        <div class="res-dot" id="res-1"></div>
+        <div class="res-dot" id="res-2"></div>
+        <div class="res-dot" id="res-3"></div>
+      </div>
+    </div>
+
+    <div id="push-overlay">
+      <div id="push-hint" style="margin-bottom:14px; font-weight:bold; color:#fbbf24;">好機到来！</div>
+      <button id="push-btn">PUSH!</button>
+    </div>
+  </div>
+
+  <div id="custom-bar">
+    <label style="font-size:11px; color:#94a3b8;">先バレ:</label>
+    <select id="sakibare-select">
+      <option value="off">OFF</option>
+      <option value="chisato" selected>千束 (信頼度40%)</option>
+      <option value="takina">たきな (信頼度25%)</option>
+      <option value="kurumi">クルミ (信頼度99%)</option>
+      <option value="pair">千束＆たきな (濃厚)</option>
+    </select>
+    <button class="mini-btn" id="reset-btn">データリセット</button>
+  </div>
+
+  <div id="controls">
+    <button id="shoot-btn">玉を打つ (1発)</button>
+    <button id="auto-toggle">オート打出し<br>OFF</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // 音声合成 (Web Audio API)
+  let audioCtx = null;
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      document.getElementById('sound-status').textContent = '🔊 音ON';
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(freq, type, duration, vol = 0.15, delay = 0) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  }
+
+  function seShoot() { playTone(520, 'triangle', 0.05, 0.05); }
+  function seHeso() { playTone(880, 'sine', 0.12, 0.1); playTone(1320, 'sine', 0.15, 0.1, 0.06); }
+  function seSakibare(type) {
+    if (type === 'chisato') {
+      playTone(300, 'sawtooth', 0.15, 0.25);
+      playTone(600, 'sawtooth', 0.35, 0.25, 0.12);
+    } else if (type === 'takina') {
+      playTone(440, 'square', 0.2, 0.2);
+      playTone(880, 'square', 0.3, 0.2, 0.15);
+    } else {
+      [523, 659, 784, 1046].forEach((f, i) => playTone(f, 'sawtooth', 0.25, 0.22, i * 0.08));
+    }
+  }
+  function seWin() {
+    const notes = [523, 659, 784, 1046, 784, 1046];
+    notes.forEach((f, i) => playTone(f, 'square', 0.2, 0.18, i * 0.11));
+  }
+
+  // ゲーム状態管理
+  const state = {
+    totalSpins: 0,
+    currentSpins: 0,
+    hits: 0,
+    balls: 0,
+    mode: 'NORMAL', // 'NORMAL' | 'RUSH_A' | 'RUSH_B'
+    stRemain: 0,
+    reserves: [],
+    isSpinning: false,
+    autoShoot: false,
+    pushResolver: null
+  };
+
+  // DOM要素
+  const elTotal = document.getElementById('total-spins');
+  const elCurr = document.getElementById('current-spins');
+  const elHits = document.getElementById('hit-count');
+  const elBalls = document.getElementById('ball-count');
+  const elLcd = document.getElementById('lcd');
+  const elBadge = document.getElementById('mode-badge');
+  const elSt = document.getElementById('st-remain');
+  const elTelopMain = document.getElementById('telop-main');
+  const elTelopSub = document.getElementById('telop-sub');
+  const elTopLamp = document.getElementById('top-lamp');
+  const reels = [document.getElementById('r1'), document.getElementById('r2'), document.getElementById('r3')];
+  const pushOverlay = document.getElementById('push-overlay');
+  const pushHint = document.getElementById('push-hint');
+
+  function updateUI() {
+    elTotal.textContent = state.totalSpins;
+    elCurr.textContent = state.currentSpins;
+    elHits.textContent = state.hits;
+    elBalls.textContent = (state.balls > 0 ? '+' : '') + state.balls;
+    elBalls.style.color = state.balls >= 0 ? '#fbbf24' : '#f87171';
+
+    for (let i = 0; i < 4; i++) {
+      const dot = document.getElementById(`res-${i}`);
+      dot.className = 'res-dot';
+      if (state.reserves[i]) {
+        dot.classList.add(`res-${state.reserves[i].color}`);
+      }
+    }
+
+    elLcd.classList.remove('rush-bg', 'ud-bg');
+    if (state.mode === 'NORMAL') {
+      elBadge.textContent = '通常時 (左打ち)';
+      elSt.textContent = '';
+    } else {
+      elLcd.classList.add('rush-bg');
+      elBadge.textContent = `SPECIAL LycoReco RUSH (${state.mode === 'RUSH_B' ? '上位モード' : 'LT'})`;
+      elSt.textContent = `残り ${state.stRemain} 回転`;
+    }
+  }
+
+  function flashLamp(cls, ms = 700) {
+    elTopLamp.classList.add(cls);
+    setTimeout(() => elTopLamp.classList.remove(cls), ms);
+  }
+
+  // 抽選ロジック (eリコリス・リコイル準拠)
+  function drawLot() {
+    const r = Math.random();
+    if (state.mode === 'NORMAL') {
+      // 通常時大当り 1/259.7 (図柄1/346.7 + チンアナゴ1/1038.8)
+      const pHit = 1 / 259.7;
+      if (r < pHit) {
+        const sub = Math.random();
+        // 振分: 1500+LT(0.1%), 600+LT(44.9%), 310+LT(5.0%), 600通常(30.0%), 310通常(20.0%)
+        if (sub < 0.001) return { win: true, type: 'PREMIUM', balls: 1500, rush: true };
+        if (sub < 0.450) return { win: true, type: 'ZUGARA', balls: 600, rush: true };
+        if (sub < 0.500) return { win: true, type: 'CHINANAGO', balls: 310, rush: true };
+        if (sub < 0.800) return { win: true, type: 'ZUGARA', balls: 600, rush: false };
+        return { win: true, type: 'CHINANAGO', balls: 310, rush: false };
+      }
+      return { win: false };
+    } else {
+      // RUSH中 1/97.1
+      if (r < 1 / 97.1) {
+        return { win: true, type: 'RUSH_HIT' };
+      }
+      return { win: false };
+    }
+  }
+
+  // 入賞処理＆先バレ判定
+  function triggerEntry() {
+    if (state.reserves.length >= 4) return;
+    seHeso();
+    const lot = drawLot();
+    const custom = document.getElementById('sakibare-select').value;
+    let color = 'normal';
+    let sakibareTriggered = false;
+
+    if (state.mode === 'NORMAL' && custom !== 'off') {
+      const rates = {
+        chisato: { win: 0.95, lose: 0.0055 }, // 信頼度約40%
+        takina:  { win: 0.51, lose: 0.0059 }, // 信頼度約25%
+        kurumi:  { win: 0.45, lose: 0.00002 }, // 信頼度約99%
+        pair:    { win: 0.91, lose: 0 }        // 濃厚
+      };
+      const cfg = rates[custom];
+      const isZugaraWin = lot.win && lot.type !== 'CHINANAGO';
+      if ((isZugaraWin && Math.random() < cfg.win) || (!lot.win && Math.random() < cfg.lose)) {
+        sakibareTriggered = true;
+        color = custom === 'takina' ? 'blue' : (custom === 'pair' || custom === 'kurumi' ? 'gold' : 'red');
+        seSakibare(custom);
+        flashLamp(custom === 'takina' ? 'flash-blue' : (color === 'gold' ? 'flash-rainbow' : 'flash-red'), 900);
+        const names = { chisato: '千束', takina: 'たきな', kurumi: 'クルミ', pair: '千束＆たきな' };
+        elTelopMain.textContent = `⚡ ${names[custom]} 先バレ発生！ ⚡`;
+        elTelopSub.textContent = '当該変動の展開に注目！';
+      }
+    }
+
+    if (!sakibareTriggered && lot.win && Math.random() < 0.35) {
+      color = Math.random() < 0.5 ? 'blue' : 'red';
+    }
+
+    state.reserves.push({ lot, color, sakibare: sakibareTriggered });
+    updateUI();
+    processNextSpin();
+  }
+
+  function wait(ms) { return new Promise(res => setTimeout(res, ms)); }
+
+  function waitForPush(hintText) {
+    return new Promise(resolve => {
+      pushHint.textContent = hintText;
+      pushOverlay.style.display = 'flex';
+      state.pushResolver = () => {
+        pushOverlay.style.display = 'none';
+        state.pushResolver = null;
+        resolve();
+      };
+    });
+  }
+
+  document.getElementById('push-btn').addEventListener('click', () => {
+    initAudio();
+    if (state.pushResolver) state.pushResolver();
+  });
+
+  function setReels(n1, n2, n3) {
+    [n1, n2, n3].forEach((n, idx) => {
+      const el = reels[idx];
+      el.textContent = n;
+      el.className = 'reel ' + (n === 'S' ? 'num-special' : (n % 2 === 1 ? 'num-odd' : 'num-even'));
+    });
+  }
+
+  // 1変動の実行
+  async function processNextSpin() {
+    if (state.isSpinning || state.reserves.length === 0) return;
+    state.isSpinning = true;
+
+    const current = state.reserves.shift();
+    state.totalSpins++;
+    state.currentSpins++;
+    if (state.mode !== 'NORMAL') state.stRemain--;
+    updateUI();
+
+    const { lot, sakibare } = current;
+    const isReach = lot.win || sakibare || Math.random() < 0.08;
+
+    // 変動アニメーション
+    const spinTimer = setInterval(() => {
+      const rand = () => Math.floor(Math.random() * 8) + 1;
+      setReels(rand(), rand(), rand());
+    }, 65);
+
+    if (state.mode === 'NORMAL') {
+      elTelopMain.textContent = sakibare ? '🔥 激アツ変動中！ 🔥' : '変動中...';
+      elTelopSub.textContent = '';
+      await wait(isReach ? 750 : 450);
+
+      if (!isReach) {
+        clearInterval(spinTimer);
+        const a = Math.floor(Math.random() * 8) + 1;
+        const b = (a % 8) + 1;
+        const c = Math.floor(Math.random() * 8) + 1;
+        setReels(a, b, c);
+        await wait(250);
+      } else {
+        // リーチ発展
+        clearInterval(spinTimer);
+        const reachNum = lot.win && lot.type === 'PREMIUM' ? 'S' : (lot.rush ? 7 : 4);
+        setReels(reachNum, '?', reachNum);
+        elTelopMain.textContent = 'リーチ発生！';
+        playTone(660, 'sine', 0.2, 0.15);
+        await wait(700);
+
+        const isStrongSP = lot.win || sakibare || Math.random() < 0.35;
+        if (isStrongSP) {
+          elTelopMain.textContent = lot.win && Math.random() < 0.5 ? '⚔️ 真島最終決戦SPリーチ ⚔️' : '🔫 ミッションSPリーチ';
+          elTelopSub.textContent = 'リコリコ柄・金チャンスアップで期待大！';
+          await wait(900);
+          await waitForPush('ボタンを押して決着をつけろ！');
+        }
+
+        if (lot.win) {
+          seWin();
+          flashLamp('flash-gold', 1500);
+          if (lot.type === 'CHINANAGO') {
+            setReels(2, 5, 6);
+            elTelopMain.textContent = '🐠 チンアナゴBONUS (310個) 🐠';
+          } else {
+            setReels(reachNum, reachNum, reachNum);
+            elTelopMain.textContent = lot.type === 'PREMIUM' ? '👑 Premium LycoReco BONUS 👑' : '🎉 Lycoris BONUS 🎉';
+          }
+          state.hits++;
+          state.balls += lot.balls;
+          state.currentSpins = 0;
+
+          if (lot.rush) {
+            elTelopSub.textContent = 'SPECIAL LycoReco RUSH (LT) 突入！！';
+            // RUSH突入時の約30%でモードBスタート
+            state.mode = Math.random() < 0.3 ? 'RUSH_B' : 'RUSH_A';
+            state.stRemain = 132;
+            state.reserves = [];
+          } else {
+            elTelopSub.textContent = `出玉 +${lot.balls}個 獲得！（通常時へ）`;
+          }
+          updateUI();
+          await wait(1800);
+        } else {
+          setReels(reachNum, (reachNum === 'S' ? 3 : (reachNum % 8) + 1), reachNum);
+          elTelopMain.textContent = 'ハズレ...';
+          elTelopSub.textContent = '';
+          await wait(600);
+        }
+      }
+    } else {
+      // RUSH中（高速消化）
+      elTelopMain.textContent = 'SPECIAL LycoReco RUSH 消化中';
+      elTelopSub.textContent = '右打ちで狙え！';
+      await wait(lot.win ? 500 : 160);
+      clearInterval(spinTimer);
+
+      if (lot.win) {
+        seWin();
+        setReels(7, 7, 7);
+        state.hits++;
+        state.currentSpins = 0;
+
+        if (state.mode === 'RUSH_A') {
+          state.balls += 750;
+          elTelopMain.textContent = '💥 RUSH BONUS (+750個) 💥';
+          if (Math.random() < 0.5) {
+            state.mode = 'RUSH_B';
+            elTelopSub.textContent = '上位モード(モードB)へ昇格！';
+          } else {
+            elTelopSub.textContent = 'RUSH継続！';
+          }
+          flashLamp('flash-red', 1000);
+          updateUI();
+          await wait(1300);
+        } else {
+          // モードB滞在時の大当り: 50%で3000個、50%で6000個+ULTIMATE DRIVE
+          if (Math.random() < 0.5) {
+            state.balls += 3000;
+            elTelopMain.textContent = '🔥 3000 BONUS (+3,000個) 🔥';
+            elTelopSub.textContent = 'SPECIAL LycoReco RUSH 継続！';
+            state.mode = 'RUSH_A';
+            flashLamp('flash-gold', 1200);
+            updateUI();
+            await wait(1400);
+          } else {
+            // ULTIMATE DRIVE突入 (6000個 + 3000個×50%ループ)
+            elLcd.classList.add('ud-bg');
+            let totalUdBalls = 6000;
+            state.balls += 6000;
+            flashLamp('flash-rainbow', 2000);
+            elTelopMain.textContent = '⚡ ULTIMATE DRIVE 突入！ (+6,000個) ⚡';
+            elTelopSub.textContent = '3,000個上乗せが50%でループ！！';
+            updateUI();
+            await wait(1200);
+
+            while (Math.random() < 0.5) {
+              await waitForPush('上乗せジャッジ！PUSH！');
+              seWin();
+              totalUdBalls += 3000;
+              state.balls += 3000;
+              flashLamp('flash-gold', 1000);
+              elTelopMain.textContent = `🚀 +3,000個 上乗せ！！ (計 +${totalUdBalls.toLocaleString()}個) 🚀`;
+              updateUI();
+              await wait(1000);
+            }
+            elTelopSub.textContent = `ULTIMATE DRIVE 終了！総獲得 +${totalUdBalls.toLocaleString()}個`;
+            state.mode = 'RUSH_A';
+            await wait(1400);
+          }
+        }
+        state.stRemain = 132;
+        state.reserves = [];
+      } else {
+        setReels(1, 3, 5);
+        if (state.stRemain <= 0) {
+          elTelopMain.textContent = 'RUSH 終了';
+          elTelopSub.textContent = '通常時へ戻ります';
+          state.mode = 'NORMAL';
+          state.reserves = [];
+          updateUI();
+          await wait(1400);
+        }
+      }
+    }
+
+    state.isSpinning = false;
+    updateUI();
+    if (state.reserves.length > 0) processNextSpin();
+  }
+
+  // 玉発射ロジック (約1,000円=18回転ペースを再現)
+  function shootBall() {
+    initAudio();
+    seShoot();
+    if (state.mode === 'NORMAL') {
+      state.balls -= 1;
+      // 約1/13.8でヘソ入賞 (18回転/250玉)
+      if (Math.random() < 1 / 13.8) triggerEntry();
+    } else {
+      // 右打ち中は電チュー高確率入賞
+      if (Math.random() < 0.45) triggerEntry();
+    }
+    updateUI();
+  }
+
+  // ボタンイベント
+  const shootBtn = document.getElementById('shoot-btn');
+  const autoBtn = document.getElementById('auto-toggle');
+  let holdTimer = null;
+
+  shootBtn.addEventListener('pointerdown', () => {
+    shootBall();
+    holdTimer = setInterval(shootBall, 110);
+  });
+  window.addEventListener('pointerup', () => clearInterval(holdTimer));
+
+  setInterval(() => {
+    if (state.autoShoot) shootBall();
+  }, 110);
+
+  autoBtn.addEventListener('click', () => {
+    initAudio();
+    state.autoShoot = !state.autoShoot;
+    autoBtn.innerHTML = state.autoShoot ? 'オート打出し<br>ON' : 'オート打出し<br>OFF';
+    shootBtn.classList.toggle('auto-on', state.autoShoot);
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    state.totalSpins = 0; state.currentSpins = 0; state.hits = 0; state.balls = 0;
+    state.mode = 'NORMAL'; state.stRemain = 0; state.reserves = [];
+    elTelopMain.textContent = 'データをリセットしました';
+    elTelopSub.textContent = '';
+    updateUI();
+  });
+
+  updateUI();
+})();
+</script>
+</body>
+</html>
