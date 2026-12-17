@@ -56,46 +56,48 @@
   .cnt-box strong { font-size: 14px; color: #38bdf8; font-family: monospace; }
   #ball-count { color: #fbbf24 !important; }
 
-  /* メイン遊技エリア（上が液晶、下が実機メカ盤面） */
+  /* 盤面全体（外周レール・釘エリア・中央プラ液晶島・下部ステージ＆ヘソ＆電チュー） */
   #playfield {
-    flex: 1; position: relative; margin: 4px; border-radius: 14px; overflow: hidden;
-    border: 2.5px solid #475569; background: #090c15;
-    display: flex; flex-direction: column;
+    flex: 1; position: relative; margin: 4px; border-radius: 16px; overflow: hidden;
+    border: 2.5px solid #475569;
+    background: radial-gradient(circle at 50% 42%, #1e1b33 0%, #090b12 100%);
   }
-  /* 外周レール＋下半分メカ盤面を描画する全画面Canvas */
-  #board-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+  #board-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 
-  /* 上部液晶ディスプレイ（実機のように上部54%に配置） */
+  /* 中央の「プラ枠」液晶ディスプレイ（手書き図の真ん中の卵型プラ島） */
   #lcd {
-    position: relative; width: 84%; height: 54%; margin: 14px auto 0;
-    border-radius: 10px; border: 2.5px solid #475569;
-    background: radial-gradient(circle at center, #252942 0%, #0f121d 100%);
-    z-index: 2; display: flex; flex-direction: column; justify-content: space-between;
-    padding: 6px 8px; overflow: hidden;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.85);
+    position: absolute;
+    left: 24%; right: 24%; top: 19%; height: 47%;
+    border-radius: 44px 44px 22px 22px;
+    border: 3px solid #94a3b8;
+    background: radial-gradient(circle at center, #252942 0%, #0c0e17 100%);
+    z-index: 3; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 8px 6px 6px; overflow: hidden;
+    box-shadow: 0 0 0 2px #1e293b, 0 6px 18px rgba(0,0,0,0.9);
   }
   #lcd.rush-bg { background: radial-gradient(circle at center, #4c1125 0%, #160812 100%); border-color: var(--chisato); }
-  #lcd.rush-stealth { background: radial-gradient(circle at center, #111827 0%, #030712 100%); border-color: #475569; }
+  #lcd.rush-stealth { background: radial-gradient(circle at center, #111827 0%, #030712 100%); border-color: #64748b; }
 
-  #state-bar { display: flex; justify-content: space-between; align-items: center; z-index: 3; gap: 3px; }
-  #mode-badge { background: rgba(0,0,0,0.75); padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; border: 1px solid #555; }
+  #state-bar { display: flex; flex-direction: column; align-items: center; z-index: 3; gap: 2px; }
+  #mode-badge { background: rgba(0,0,0,0.78); padding: 1px 6px; border-radius: 4px; font-size: 8.5px; font-weight: 700; border: 1px solid #555; }
+  #badge-row { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
   #combo-badge {
-    display: none; background: linear-gradient(90deg, #b91c1c, #d97706); padding: 1px 6px;
-    border-radius: 4px; font-size: 9px; font-weight: 900; color: #fff; border: 1px solid #fef08a;
+    display: none; background: linear-gradient(90deg, #b91c1c, #d97706); padding: 1px 5px;
+    border-radius: 4px; font-size: 8.5px; font-weight: 900; color: #fff; border: 1px solid #fef08a;
   }
   #giji-badge {
-    display: none; background: linear-gradient(135deg, #0284c7, #7c3aed); padding: 1px 7px;
-    border-radius: 10px; font-size: 10px; font-weight: 900; color: #fff; border: 1px solid #bae6fd;
+    display: none; background: linear-gradient(135deg, #0284c7, #7c3aed); padding: 1px 5px;
+    border-radius: 8px; font-size: 8.5px; font-weight: 900; color: #fff; border: 1px solid #bae6fd;
   }
-  #st-remain { font-size: 11px; font-weight: 700; color: var(--gold); }
+  #st-remain { font-size: 10px; font-weight: 800; color: var(--gold); }
 
   #telop {
-    text-align: center; min-height: 40px; display: flex; flex-direction: column;
+    text-align: center; min-height: 36px; display: flex; flex-direction: column;
     justify-content: center; align-items: center; z-index: 3;
-    background: rgba(0, 0, 0, 0.55); border-radius: 6px; padding: 3px 5px;
+    background: rgba(0, 0, 0, 0.6); border-radius: 6px; padding: 2px 4px;
   }
-  #telop-main { font-size: 12px; font-weight: 900; text-shadow: 0 2px 4px #000; }
-  #telop-sub { font-size: 9.5px; color: #e2e8f0; margin-top: 1px; line-height: 1.2; white-space: pre-line; }
+  #telop-main { font-size: 10.5px; font-weight: 900; text-shadow: 0 1px 3px #000; line-height: 1.2; }
+  #telop-sub { font-size: 8.5px; color: #e2e8f0; margin-top: 1px; line-height: 1.15; white-space: pre-line; }
 
   .cu-white { color: #fff !important; }
   .cu-green { color: #34d399 !important; }
@@ -107,49 +109,48 @@
   }
 
   #cutin-banner {
-    display: none; width: 100%; padding: 3px 6px; border-radius: 5px; text-align: center;
-    font-size: 10px; font-weight: 900; z-index: 4; animation: pulse 0.45s infinite alternate;
+    display: none; width: 100%; padding: 2px 4px; border-radius: 4px; text-align: center;
+    font-size: 8.5px; font-weight: 900; z-index: 4; animation: pulse 0.45s infinite alternate;
   }
   .ci-blue { background: linear-gradient(90deg, #1e3a8a, #3b82f6, #1e3a8a); border: 1px solid #93c5fd; color: #fff; }
   .ci-green { background: linear-gradient(90deg, #065f46, #10b981, #065f46); border: 1px solid #6ee7b7; color: #fff; }
   .ci-red { background: linear-gradient(90deg, #881337, #ff3b5c, #881337); border: 1px solid #fda4af; color: #fff; }
-  .ci-gold { background: linear-gradient(90deg, #78350f, #fbbf24, #78350f); border: 1.5px solid #fef08a; color: #000; }
-  .ci-lyco { background: linear-gradient(90deg, #ff3b5c, #fbbf24, #3b82f6, #ec4899); border: 1.5px solid #fff; color: #fff; }
+  .ci-gold { background: linear-gradient(90deg, #78350f, #fbbf24, #78350f); border: 1px solid #fef08a; color: #000; }
+  .ci-lyco { background: linear-gradient(90deg, #ff3b5c, #fbbf24, #3b82f6, #ec4899); border: 1px solid #fff; color: #fff; }
 
-  #reels { display: flex; justify-content: center; align-items: center; gap: 8px; z-index: 3; }
+  #reels { display: flex; justify-content: center; align-items: center; gap: 4px; z-index: 3; }
   .reel {
-    width: 64px; height: 74px; background: rgba(8, 10, 18, 0.88); border: 2px solid #475569;
-    border-radius: 8px; display: flex; justify-content: center; align-items: center;
-    font-size: 38px; font-weight: 900; text-shadow: 0 0 10px rgba(255,255,255,0.4);
+    width: 48px; height: 58px; background: rgba(8, 10, 18, 0.9); border: 1.5px solid #475569;
+    border-radius: 7px; display: flex; justify-content: center; align-items: center;
+    font-size: 30px; font-weight: 900; text-shadow: 0 0 8px rgba(255,255,255,0.4);
   }
-  .reel.next-symbol { font-size: 18px !important; color: #38bdf8 !important; border-color: #38bdf8 !important; }
-  .num-odd { color: var(--chisato); text-shadow: 0 0 12px rgba(255,59,92,0.7); }
-  .num-even { color: var(--takina); text-shadow: 0 0 12px rgba(59,130,246,0.7); }
-  .num-special { color: var(--gold); text-shadow: 0 0 15px rgba(251,191,36,0.9); }
+  .reel.next-symbol { font-size: 13px !important; color: #38bdf8 !important; border-color: #38bdf8 !important; }
+  .num-odd { color: var(--chisato); text-shadow: 0 0 10px rgba(255,59,92,0.7); }
+  .num-even { color: var(--takina); text-shadow: 0 0 10px rgba(59,130,246,0.7); }
+  .num-special { color: var(--gold); text-shadow: 0 0 12px rgba(251,191,36,0.9); }
 
-  /* 液晶下部の保留＆裏ボタンエリア（実機画像のように液晶下辺に保留が並ぶ） */
-  #lcd-bottom { display: flex; justify-content: space-between; align-items: center; z-index: 3; padding: 0 4px; }
-  #reserves { display: flex; gap: 6px; align-items: center; background: rgba(0,0,0,0.6); padding: 2px 8px; border-radius: 12px; }
-  .res-dot { width: 16px; height: 16px; border-radius: 50%; background: #1e293b; border: 1.5px solid #475569; display: flex; justify-content: center; align-items: center; font-size: 9px; font-weight: 700; transition: all 0.25s; }
-  .res-normal { background: #e2e8f0; border-color: #fff; box-shadow: 0 0 5px #fff; }
-  .res-green { background: #10b981; border-color: #6ee7b7; box-shadow: 0 0 8px #10b981; transform: scale(1.08); }
-  .res-red { background: #ff3b5c; border-color: #fda4af; box-shadow: 0 0 12px #ff3b5c; transform: scale(1.15); }
-  .res-gold { background: #fbbf24; border-color: #fef08a; box-shadow: 0 0 14px #fbbf24; transform: scale(1.2); }
-  .res-special { background: linear-gradient(135deg, #ff3b5c, #fbbf24, #3b82f6); border-color: #fff; box-shadow: 0 0 16px #fff; transform: scale(1.25); }
+  #lcd-bottom { display: flex; justify-content: space-between; align-items: center; z-index: 3; padding: 0 2px; }
+  #reserves { display: flex; gap: 4px; align-items: center; background: rgba(0,0,0,0.65); padding: 2px 5px; border-radius: 10px; }
+  .res-dot { width: 13px; height: 13px; border-radius: 50%; background: #1e293b; border: 1.5px solid #475569; display: flex; justify-content: center; align-items: center; font-size: 8px; font-weight: 700; transition: all 0.25s; }
+  .res-normal { background: #e2e8f0; border-color: #fff; box-shadow: 0 0 4px #fff; }
+  .res-green { background: #10b981; border-color: #6ee7b7; box-shadow: 0 0 7px #10b981; transform: scale(1.08); }
+  .res-red { background: #ff3b5c; border-color: #fda4af; box-shadow: 0 0 10px #ff3b5c; transform: scale(1.15); }
+  .res-gold { background: #fbbf24; border-color: #fef08a; box-shadow: 0 0 12px #fbbf24; transform: scale(1.2); }
+  .res-special { background: linear-gradient(135deg, #ff3b5c, #fbbf24, #3b82f6); border-color: #fff; box-shadow: 0 0 14px #fff; transform: scale(1.25); }
 
-  #modeb-area { display: flex; align-items: center; gap: 6px; }
-  #modeb-lamp { width: 18px; height: 18px; border-radius: 50%; background: #1e293b; border: 1.5px solid #64748b; }
-  .lamp-blue { background: #3b82f6 !important; box-shadow: 0 0 12px #3b82f6; }
-  .lamp-green { background: #10b981 !important; box-shadow: 0 0 14px #10b981; }
-  .lamp-red { background: #ff3b5c !important; box-shadow: 0 0 16px #ff3b5c; }
-  .lamp-rainbow { background: linear-gradient(135deg, #f00, #f90, #ff0, #3c3, #39f, #c3f) !important; box-shadow: 0 0 18px #fff; }
+  #modeb-area { display: flex; align-items: center; gap: 4px; }
+  #modeb-lamp { width: 14px; height: 14px; border-radius: 50%; background: #1e293b; border: 1.5px solid #64748b; }
+  .lamp-blue { background: #3b82f6 !important; box-shadow: 0 0 10px #3b82f6; }
+  .lamp-green { background: #10b981 !important; box-shadow: 0 0 12px #10b981; }
+  .lamp-red { background: #ff3b5c !important; box-shadow: 0 0 14px #ff3b5c; }
+  .lamp-rainbow { background: linear-gradient(135deg, #f00, #f90, #ff0, #3c3, #39f, #c3f) !important; box-shadow: 0 0 16px #fff; }
   #secret-btn {
     display: none; background: linear-gradient(135deg, #6366f1, #4338ca); color: #fff;
-    border: 1px solid #c7d2fe; border-radius: 14px; padding: 2px 8px; font-size: 9px; font-weight: 700;
+    border: 1px solid #c7d2fe; border-radius: 12px; padding: 1px 6px; font-size: 8px; font-weight: 700;
     cursor: pointer; animation: pulse 0.5s infinite alternate;
   }
 
-  /* オーバーレイ系（液晶〜盤面全体に表示） */
+  /* オーバーレイ系 */
   #push-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.75); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 15; }
   #push-btn {
     width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b81, #d90429);
@@ -250,13 +251,15 @@
     <div id="lcd">
       <div id="state-bar">
         <div id="mode-badge">通常時 (左打ち)</div>
-        <div id="giji-badge">連続 ×2</div>
-        <div id="combo-badge">注目演出 ×2</div>
-        <div id="st-remain"></div>
+        <div id="badge-row">
+          <div id="giji-badge">連続 ×2</div>
+          <div id="combo-badge">注目 ×2</div>
+          <div id="st-remain"></div>
+        </div>
       </div>
       <div id="telop">
         <div id="telop-main">カフェリコリコ 営業中</div>
-        <div id="telop-sub">実機構造盤面（ステージ・ハカマ・ジャンプ・命釘）搭載！</div>
+        <div id="telop-sub">手書き図解・実機プラ枠構造 搭載！</div>
       </div>
       <div id="cutin-banner"></div>
       <div id="reels">
@@ -272,7 +275,7 @@
           <div class="res-dot" id="res-3"></div>
         </div>
         <div id="modeb-area">
-          <button id="secret-btn">🔮 裏ボタン</button>
+          <button id="secret-btn">🔮裏</button>
           <div id="modeb-lamp"></div>
         </div>
       </div>
@@ -472,7 +475,10 @@
   updateStrokeLabel();
 
   /* =========================================================
-     実機画像準拠メカニカル盤面（下半分にV字ステージ・道釘屋根・ハカマ・ジャンプ・命釘・OUT）
+     手書き図解・e北斗の拳10準拠 盤面物理エンジン
+     ・中央「プラ枠（液晶島）」の外周壁を完全物理化（玉の侵入を100%ブロック）
+     ・外周レールとプラ島の間の「ドーナツ釘溝」だけを玉が転がる
+     ・プラ島真下に「ステージ」→その真下に「ヘソ」→右隣に「電チュー」
   ========================================================= */
   const canvas = $('board-canvas'), ctx = canvas.getContext('2d');
   let W = 0, H = 0, pins = [], plasticWalls = [], outHoles = [], flyBalls = [];
@@ -512,19 +518,19 @@
 
     // type: 'normal' | 'gold' | 'jump' | 'start'
     const addPin = (rx, ry, type = 'normal', spin = false) =>
-      pins.push({ x: W * rx, y: H * ry, r: type === 'normal' ? 2.4 : 3.3, type, spin });
-    const addWall = (rx1, ry1, rx2, ry2, color = 'rgba(148, 163, 184, 0.7)', bounce = 0.32) =>
+      pins.push({ x: W * rx, y: H * ry, r: type === 'normal' ? 2.3 : 3.2, type, spin });
+    const addWall = (rx1, ry1, rx2, ry2, color = 'rgba(148, 163, 184, 0.72)', bounce = 0.32) =>
       plasticWalls.push({ x1: W * rx1, y1: H * ry1, x2: W * rx2, y2: H * ry2, color, bounce });
 
-    // 1. 左発射レール（液晶の左側を通る2重プラスチックレール）
+    // 1. 左発射レール（外周左側を上がる2重プラスチック壁）
     addWall(0.025, 0.96, 0.025, 0.16, 'rgba(251, 191, 36, 0.55)');
     addWall(0.068, 0.96, 0.068, 0.16, 'rgba(251, 191, 36, 0.55)');
 
-    // 2. 上部プラスチック天井アーチ
-    const cx = 0.5, cy = 0.16, rx = 0.475, ry = 0.14;
-    for (let i = 0; i < 18; i++) {
-      const a1 = Math.PI + (Math.PI * i) / 18;
-      const a2 = Math.PI + (Math.PI * (i + 1)) / 18;
+    // 2. 上部プラスチック天井アーチ（盤面の一番外側の天井）
+    const cx = 0.5, cy = 0.16, rx = 0.475, ry = 0.145;
+    for (let i = 0; i < 20; i++) {
+      const a1 = Math.PI + (Math.PI * i) / 20;
+      const a2 = Math.PI + (Math.PI * (i + 1)) / 20;
       addWall(
         cx + Math.cos(a1) * rx, cy + Math.sin(a1) * ry,
         cx + Math.cos(a2) * rx, cy + Math.sin(a2) * ry,
@@ -532,59 +538,80 @@
       );
     }
 
-    // 3. 左右の外周プラスチック壁（端の釘の外側を上から下まで完全ガード）
-    addWall(0.082, 0.16, 0.082, 0.78, 'rgba(56, 189, 248, 0.6)');
-    addWall(0.082, 0.78, 0.25, 0.94, 'rgba(56, 189, 248, 0.6)');
-    addWall(0.955, 0.16, 0.955, 0.82, 'rgba(56, 189, 248, 0.6)');
-    addWall(0.955, 0.82, 0.82, 0.95, 'rgba(56, 189, 248, 0.6)');
+    // 3. 左右の外周プラスチック壁（釘エリアの外側を完全ガード）
+    addWall(0.082, 0.16, 0.082, 0.76, 'rgba(56, 189, 248, 0.6)');
+    addWall(0.082, 0.76, 0.25, 0.93, 'rgba(56, 189, 248, 0.6)');
+    addWall(0.955, 0.16, 0.955, 0.78, 'rgba(56, 189, 248, 0.6)');
+    addWall(0.955, 0.78, 0.80, 0.94, 'rgba(56, 189, 248, 0.6)');
 
-    // 4. 【実機画像再現：液晶直下のV字中央ステージ（y: 0.60 〜 0.70）】
-    // 左V字ステージ床（x=0.22から中央の落とし口x=0.455へ向かって傾斜）
-    addWall(0.22, 0.60, 0.455, 0.695, 'rgba(255, 59, 92, 0.88)', 0.15);
-    addWall(0.22, 0.57, 0.22, 0.60, 'rgba(255, 59, 92, 0.88)', 0.35); // 左返し縁
-    // 右V字ステージ床（x=0.78から中央の落とし口x=0.545へ向かって傾斜）
-    addWall(0.78, 0.60, 0.545, 0.695, 'rgba(255, 59, 92, 0.88)', 0.15);
-    addWall(0.78, 0.57, 0.78, 0.60, 'rgba(255, 59, 92, 0.88)', 0.35); // 右返し縁
+    // 4. 【手書き図の「プラ」：中央液晶島のプラスチック外周壁（玉の侵入を完全ブロック）】
+    // 液晶CSS (#lcd: left:24%, right:24%, top:19%, height:47% -> bottom:66%) に合わせた物理壁
+    // 上部の丸いドーム屋根（天釘からこぼれた玉を左右の釘溝へ振り分ける）
+    const icx = 0.5, icy = 0.28, irx = 0.262, iry = 0.095;
+    for (let i = 0; i < 14; i++) {
+      const a1 = Math.PI + (Math.PI * i) / 14;
+      const a2 = Math.PI + (Math.PI * (i + 1)) / 14;
+      addWall(
+        icx + Math.cos(a1) * irx, icy + Math.sin(a1) * iry,
+        icx + Math.cos(a2) * irx, icy + Math.sin(a2) * iry,
+        'rgba(248, 250, 252, 0.85)', 0.35
+      );
+    }
+    // プラ島の左壁・右壁（釘溝の内側壁）
+    addWall(0.238, 0.28, 0.238, 0.63, 'rgba(248, 250, 252, 0.85)', 0.35);
+    addWall(0.762, 0.28, 0.762, 0.63, 'rgba(248, 250, 252, 0.85)', 0.35);
 
-    // 5. 【実機画像再現：左道釘の上のプラスチック屋根（玉が飛び出さないトンネル天井）】
-    // V字ステージの裏側に沿うように斜め右下へ伸びるプラスチック屋根
-    addWall(0.11, 0.64, 0.38, 0.76, 'rgba(148, 163, 184, 0.75)', 0.25);
+    // 5. 【手書き図の「ステージ」：プラ島真下のV字ステージ（y: 0.63 -> 0.71）】
+    // 左右から中央の溝（x=0.455〜0.545）へ向かって傾斜し、中央に玉を落とす
+    addWall(0.238, 0.63, 0.455, 0.705, 'rgba(255, 59, 92, 0.9)', 0.16);
+    addWall(0.762, 0.63, 0.545, 0.705, 'rgba(255, 59, 92, 0.9)', 0.16);
 
-    // 6. 【実機画像再現：左道釘（斜め下に並ぶ7連釘＋ジャンプ釘）】
-    // プラスチック屋根(0.11,0.64 -> 0.38,0.76)のすぐ下を平行に走る道釘列
+    // 6. 【左の道釘＋プラスチック屋根（手書き図の左下の斜め道）】
+    addWall(0.11, 0.66, 0.38, 0.785, 'rgba(148, 163, 184, 0.75)', 0.25);
     const michiPins = [
-      [0.12, 0.69], [0.165, 0.71], [0.21, 0.73],
-      [0.255, 0.75], [0.30, 0.77], [0.345, 0.79]
+      [0.12, 0.71], [0.165, 0.73], [0.21, 0.75],
+      [0.255, 0.77], [0.30, 0.79], [0.345, 0.81]
     ];
     michiPins.forEach(p => addPin(p[0], p[1], 'normal'));
+    // ジャンプ釘（ヘソへ跳ね上げる水色釘）
+    addPin(0.395, 0.825, 'jump');
 
-    // 【ジャンプ釘】（道釘の終点で玉を中央ヘソ方向へ少し跳ね上げる水色の釘）
-    addPin(0.395, 0.805, 'jump');
+    // 7. 【ハカマ釘（ステージ左右下の逆三角形釘群）】
+    [[0.33, 0.695], [0.37, 0.71], [0.41, 0.725], [0.35, 0.74], [0.39, 0.755]].forEach(p => addPin(p[0], p[1], 'normal'));
+    [[0.67, 0.695], [0.63, 0.71], [0.59, 0.725], [0.65, 0.74], [0.61, 0.755]].forEach(p => addPin(p[0], p[1], 'normal'));
 
-    // 7. 【実機画像再現：ハカマ釘（ステージ左右下の逆三角形釘群）】
-    // 左ハカマ
-    [[0.33, 0.68], [0.37, 0.695], [0.41, 0.71], [0.35, 0.725], [0.39, 0.74]].forEach(p => addPin(p[0], p[1], 'normal'));
-    // 右ハカマ
-    [[0.67, 0.68], [0.63, 0.695], [0.59, 0.71], [0.65, 0.725], [0.61, 0.74]].forEach(p => addPin(p[0], p[1], 'normal'));
+    // 8. 【スタート釘（命釘）：手書き図の「ヘソ」の真上（x=0.50付近）】
+    addPin(0.458, 0.805, 'start');
+    addPin(0.542, 0.805, 'start');
 
-    // 8. 【スタート釘（命釘：ステージ中央溝の真下に並ぶ2本の赤い命釘）】
-    addPin(0.458, 0.795, 'start');
-    addPin(0.542, 0.795, 'start');
+    // 9. 【天釘＆左釘溝（x=0.082〜0.238のドーナツ溝に打たれた釘群）】
+    [0.44, 0.48, 0.52, 0.56].forEach(x => addPin(x, 0.085, 'gold'));
+    const leftGroovePins = [
+      [0.12, 0.23], [0.18, 0.25],
+      [0.11, 0.31], [0.17, 0.33], [0.21, 0.35],
+      [0.12, 0.40], [0.18, 0.42],
+      [0.11, 0.49], [0.17, 0.51], [0.21, 0.53]
+    ];
+    leftGroovePins.forEach(p => addPin(p[0], p[1], 'normal'));
+    addPin(0.13, 0.59, 'gold', true); // 左風車
 
-    // 9. 左サイドのブッコミ・風車周り（液晶の左脇）
-    [[0.115, 0.25], [0.145, 0.33], [0.115, 0.42], [0.145, 0.50]].forEach(p => addPin(p[0], p[1], 'normal'));
-    addPin(0.12, 0.57, 'gold', true); // 左風車
+    // 10. 【右釘溝（x=0.762〜0.955のドーナツ溝）＆手書き図の「電チュー」誘導】
+    const rightGroovePins = [
+      [0.82, 0.23], [0.89, 0.25],
+      [0.80, 0.32], [0.86, 0.34], [0.92, 0.36],
+      [0.82, 0.42], [0.89, 0.44],
+      [0.80, 0.51], [0.86, 0.53], [0.92, 0.55]
+    ];
+    rightGroovePins.forEach(p => addPin(p[0], p[1], 'normal'));
+    addPin(0.89, 0.61, 'gold', true); // 右風車
+    // 右釘溝から電チュー（x=0.68, y=0.845）へ綺麗に流し込む誘導スロープ
+    addWall(0.955, 0.68, 0.74, 0.83, 'rgba(56, 189, 248, 0.8)', 0.28);
+    addWall(0.762, 0.63, 0.63, 0.79, 'rgba(56, 189, 248, 0.8)', 0.28);
 
-    // 10. 右打ちルート（液晶の右脇〜右下の電チュー誘導路）
-    [[0.885, 0.25], [0.92, 0.34], [0.885, 0.44], [0.92, 0.54], [0.885, 0.64]].forEach(p => addPin(p[0], p[1], 'normal'));
-    addPin(0.91, 0.60, 'gold', true); // 右風車
-    addWall(0.84, 0.68, 0.75, 0.80, 'rgba(56, 189, 248, 0.75)', 0.3); // 右誘導スロープ
-    addWall(0.955, 0.72, 0.83, 0.85, 'rgba(56, 189, 248, 0.75)', 0.3);
-
-    // 11. OUT穴（こぼれ玉回収ポケット：実機画像の下部左・下部右）
-    outHoles.push({ x: W * 0.24, y: H * 0.87, r: 12 });
-    outHoles.push({ x: W * 0.50, y: H * 0.95, r: 14 });
-    outHoles.push({ x: W * 0.87, y: H * 0.90, r: 12 });
+    // 11. OUT穴（こぼれ玉回収ポケット）
+    outHoles.push({ x: W * 0.24, y: H * 0.89, r: 11 });
+    outHoles.push({ x: W * 0.50, y: H * 0.95, r: 13 });
+    outHoles.push({ x: W * 0.83, y: H * 0.91, r: 11 });
   }
   window.addEventListener('resize', buildBoard);
   setTimeout(buildBoard, 50);
@@ -598,24 +625,19 @@
       y: H * 0.92,
       vx: 0,
       vy,
-      r: 4.5,
+      r: 4.3,
       inRail: true,
       warpCool: 0,
       power,
       age: 0
     });
   }
-
   function stepBoard() {
     if (W && H) {
       ctx.clearRect(0, 0, W, H);
       kazagurumaAngle += 0.06;
 
-      // 下部メカ盤面の背景プレート
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
-      ctx.fillRect(W * 0.075, H * 0.67, W * 0.88, H * 0.33);
-
-      // プラスチック壁・ステージの描画
+      // プラスチック壁・中央プラ島ドーム・V字ステージの描画
       for (const w of plasticWalls) {
         ctx.strokeStyle = w.color;
         ctx.lineWidth = 3.5;
@@ -627,7 +649,7 @@
       ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
       ctx.font = 'bold 8px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('STAGE', W * 0.5, H * 0.688);
+      ctx.fillText('STAGE', W * 0.5, H * 0.695);
 
       // OUT穴の描画
       for (const o of outHoles) {
@@ -638,29 +660,29 @@
         ctx.fillStyle = '#64748b'; ctx.font = 'bold 7px sans-serif'; ctx.fillText('OUT', o.x, o.y + 2.5);
       }
 
-      // ワープ入口（左サイド風車横 x=0.145, y=0.61）
-      const wx = W * 0.145, wy = H * 0.61;
-      ctx.fillStyle = warpFlash > 0 ? '#a855f7' : 'rgba(139, 92, 246, 0.55)';
+      // ワープ入口（左風車横 x=0.19, y=0.59 -> V字ステージへワープ）
+      const wx = W * 0.19, wy = H * 0.59;
+      ctx.fillStyle = warpFlash > 0 ? '#a855f7' : 'rgba(139, 92, 246, 0.6)';
       ctx.strokeStyle = '#c4b5fd';
       ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(wx, wy, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.font = 'bold 6.5px sans-serif'; ctx.fillText('IN', wx, wy + 2);
       if (warpFlash > 0) warpFlash--;
 
-      // ヘソ（中央スタートチャッカー：命釘の真下）
-      const hx = W * 0.5, hy = H * 0.845;
+      // ヘソ（中央スタートチャッカー：手書き図の「ヘソ」位置 x=0.50, y=0.855）
+      const hx = W * 0.5, hy = H * 0.855;
       ctx.fillStyle = hesoFlash > 0 ? '#ff3b5c' : '#1e293b';
       ctx.strokeStyle = hesoFlash > 0 ? '#fff' : '#fbbf24';
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(hx - 16, hy - 8, 32, 16, 5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 8.5px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('START', hx, hy + 3);
+      ctx.beginPath(); ctx.roundRect(hx - 15, hy - 8, 30, 16, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('START', hx, hy + 3);
       if (hesoFlash > 0) hesoFlash--;
 
-      // 右打ち電チュー
-      const dx = W * 0.77, dy = H * 0.84;
+      // 電チュー（手書き図の通りヘソの右隣に配置 x=0.685, y=0.855）
+      const dx = W * 0.685, dy = H * 0.855;
       ctx.fillStyle = denchuFlash > 0 ? '#3b82f6' : '#1e293b';
       ctx.strokeStyle = denchuFlash > 0 ? '#fff' : '#38bdf8';
-      ctx.beginPath(); ctx.roundRect(dx - 15, dy - 7, 30, 14, 4); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(dx - 15, dy - 8, 30, 16, 5); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 8px sans-serif'; ctx.fillText('RUSH', dx, dy + 3);
       if (denchuFlash > 0) denchuFlash--;
 
@@ -717,26 +739,26 @@
             b.x += b.vx / subSteps;
             b.y += b.vy / subSteps;
 
-            // ワープ入口判定（左風車横のIN穴に入るとV字ステージ左右端へワープ）
+            // ワープ入口判定（V字ステージ上へワープ）
             if (b.warpCool === 0 && Math.hypot(b.x - wx, b.y - wy) < 10) {
               warpFlash = 14;
               seWarp();
               b.warpCool = 90;
               const fromLeft = Math.random() < 0.5;
-              b.x = fromLeft ? W * 0.24 : W * 0.76;
-              b.y = H * 0.585;
-              b.vx = fromLeft ? W * 0.0028 : -W * 0.0028;
+              b.x = fromLeft ? W * 0.27 : W * 0.73;
+              b.y = H * 0.625;
+              b.vx = fromLeft ? W * 0.0025 : -W * 0.0025;
               b.vy = 0;
             }
 
-            // すべてのプラスチック壁（V字ステージ・道釘屋根・外周ガード）との衝突
+            // すべてのプラスチック壁（中央プラ島・V字ステージ・外周ガード）との衝突
             for (const w of plasticWalls) {
               if (collideSegment(b, w.x1, w.y1, w.x2, w.y2, w.bounce)) {
                 if (s === 0 && Math.random() < 0.22) sePlastic();
               }
             }
 
-            // すべての金属釘（道釘・ハカマ・ジャンプ釘・スタート釘）との衝突反発
+            // すべての金属釘との衝突反発
             for (const p of pins) {
               const dxp = b.x - p.x;
               const dyp = b.y - p.y;
@@ -754,7 +776,6 @@
                 const dot = b.vx * nx + b.vy * ny;
                 if (dot < 0) {
                   if (p.type === 'jump') {
-                    // ジャンプ釘：道釘を転がってきた玉を命釘（ヘソ）の高さへ跳ね上げる
                     b.vx = W * (0.0038 + Math.random() * 0.0018);
                     b.vy = -H * (0.0035 + Math.random() * 0.0015);
                   } else {
@@ -768,14 +789,14 @@
             }
 
             // 中央ヘソ（START）入賞判定
-            if (Math.abs(b.x - hx) < 16 && Math.abs(b.y - hy) < 9) {
+            if (Math.abs(b.x - hx) < 15 && Math.abs(b.y - hy) < 9) {
               hesoFlash = 14;
               triggerEntry();
               absorbed = true;
               break;
             }
-            // 右打ち電チュー（RUSH）入賞判定
-            if (Math.abs(b.x - dx) < 16 && Math.abs(b.y - dy) < 9) {
+            // 電チュー（RUSH）入賞判定
+            if (Math.abs(b.x - dx) < 15 && Math.abs(b.y - dy) < 9) {
               denchuFlash = 14;
               triggerEntry();
               absorbed = true;
@@ -807,6 +828,7 @@
     requestAnimationFrame(stepBoard);
   }
   requestAnimationFrame(stepBoard);
+
   const resetModeBLamp = () => modeBLamp.className = '';
   function setTelop(m, s = '', c = '') { elTelopMain.className = c; elTelopMain.textContent = m; elTelopSub.textContent = s; }
   function updateComboBadge(n) {
